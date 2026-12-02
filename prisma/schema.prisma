@@ -1,0 +1,1303 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                                    String               @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  email                                 String               @unique @db.VarChar(255)
+  full_name                             String               @db.VarChar(255)
+  password_hash                         String
+  phone                                 String?              @db.VarChar(20)
+  avatar_url                            String?
+  is_active                             Boolean?             @default(true)
+  is_super_admin                        Boolean?             @default(false)
+  last_login_at                         DateTime?            @db.Timestamptz(6)
+  created_at                            DateTime?            @default(now()) @db.Timestamptz(6)
+  updated_at                            DateTime?            @default(now()) @db.Timestamptz(6)
+  approval_actions                      ApprovalAction[]
+  approval_requests                     ApprovalRequest[]
+  audit_logs                            AuditLog[]
+  expense_vouchers                      ExpenseVoucher[]
+  login_history                         LoginHistory[]
+  notifications                         Notification[]
+  password_reset_tokens                 PasswordResetToken[]
+  payments                              Payment[]
+  receipts                              Receipt[]
+  stock_adjustments                     StockAdjustment[]
+  stock_counting                        StockCounting[]
+  stock_transfers                       StockTransfer[]
+  user_companies                        UserCompany[]
+  user_sessions                         UserSession[]
+  voucher_reversals                     VoucherReversal[]
+  vouchers_vouchers_approved_byTousers  Voucher[]            @relation("vouchers_approved_byTousers")
+  vouchers_vouchers_cancelled_byTousers Voucher[]            @relation("vouchers_cancelled_byTousers")
+  vouchers_vouchers_created_byTousers   Voucher[]            @relation("vouchers_created_byTousers")
+  vouchers_vouchers_posted_byTousers    Voucher[]            @relation("vouchers_posted_byTousers")
+
+  @@index([email], map: "idx_users_email")
+  @@map("users")
+}
+
+model UserSession {
+  id         String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  user_id    String?   @db.Uuid
+  token_hash String
+  ip_address String?   @db.Inet
+  user_agent String?
+  expires_at DateTime  @db.Timestamptz(6)
+  created_at DateTime? @default(now()) @db.Timestamptz(6)
+  users      User?     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([token_hash], map: "idx_user_sessions_token")
+  @@index([user_id], map: "idx_user_sessions_user")
+  @@map("user_sessions")
+}
+
+model PasswordResetToken {
+  id         String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  user_id    String?   @db.Uuid
+  token_hash String
+  expires_at DateTime  @db.Timestamptz(6)
+  used_at    DateTime? @db.Timestamptz(6)
+  created_at DateTime? @default(now()) @db.Timestamptz(6)
+  users      User?     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("password_reset_tokens")
+}
+
+model LoginHistory {
+  id             String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  user_id        String?   @db.Uuid
+  ip_address     String?   @db.Inet
+  user_agent     String?
+  success        Boolean
+  failure_reason String?   @db.VarChar(255)
+  created_at     DateTime? @default(now()) @db.Timestamptz(6)
+  users          User?     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("login_history")
+}
+
+model Company {
+  id                 String             @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  name               String             @db.VarChar(255)
+  legal_name         String?            @db.VarChar(255)
+  trade_name         String?            @db.VarChar(255)
+  address            String?
+  city               String?            @db.VarChar(100)
+  state              String?            @db.VarChar(100)
+  pincode            String?            @db.VarChar(10)
+  country_code       String?            @default("IN") @db.VarChar(2)
+  phone              String?            @db.VarChar(20)
+  email              String?            @db.VarChar(255)
+  gstin              String?            @db.VarChar(15)
+  pan                String?            @db.VarChar(10)
+  business_type      String?            @db.VarChar(50)
+  currency_code      String?            @default("INR") @db.VarChar(3)
+  logo_url           String?
+  is_active          Boolean?           @default(true)
+  created_at         DateTime?          @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime?          @default(now()) @db.Timestamptz(6)
+  account_groups     AccountGroup[]
+  approval_requests  ApprovalRequest[]
+  approval_workflows ApprovalWorkflow[]
+  audit_logs         AuditLog[]
+  bank_accounts      BankAccount[]
+  brands             Brand[]
+  company_settings   CompanySettings?
+  document_sequences DocumentSequence[]
+  expense_categories ExpenseCategory[]
+  expense_vouchers   ExpenseVoucher[]
+  financial_years    FinancialYear?
+  item_groups        ItemGroup[]
+  item_price_lists   ItemPriceList[]
+  item_prices        ItemPrice[]
+  items              Item[]
+  journal_entries    JournalEntry[]
+  ledgers            Ledger[]
+  notifications      Notification[]
+  parties            Party[]
+  party_groups       PartyGroup[]
+  payment_modes      PaymentMode[]
+  payments           Payment[]
+  receipts           Receipt[]
+  roles              Role[]
+  stock_adjustments  StockAdjustment[]
+  stock_balances     StockBalance[]
+  stock_counting     StockCounting[]
+  stock_ledger       StockLedger[]
+  stock_transfers    StockTransfer[]
+  system_events      SystemEvent[]
+  tax_groups         TaxGroup[]
+  tax_rates          TaxRate[]
+  unit_conversions   UnitConversion[]
+  units              Unit[]
+  user_companies     UserCompany[]
+  voucher_reversals  VoucherReversal[]
+  voucher_types      VoucherType[]
+  vouchers           Voucher[]
+  warehouses         Warehouse[]
+
+  @@map("companies")
+}
+
+model FinancialYear {
+  id                 String             @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id         String?            @unique(map: "idx_financial_years_one_default_per_company", where: raw("(is_default = true)")) @db.Uuid
+  name               String             @db.VarChar(100)
+  start_date         DateTime           @db.Date
+  end_date           DateTime           @db.Date
+  is_closed          Boolean?           @default(false)
+  is_default         Boolean?           @default(false)
+  created_at         DateTime?          @default(now()) @db.Timestamptz(6)
+  document_sequences DocumentSequence[]
+  expense_vouchers   ExpenseVoucher[]
+  companies          Company?           @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  journal_entries    JournalEntry[]
+  payments           Payment[]
+  receipts           Receipt[]
+  stock_adjustments  StockAdjustment[]
+  stock_counting     StockCounting[]
+  stock_ledger       StockLedger[]
+  stock_transfers    StockTransfer[]
+  vouchers           Voucher[]
+
+  @@unique([company_id, name])
+  @@index([company_id], map: "idx_financial_years_company")
+  @@index([company_id], map: "idx_financial_years_default", where: raw("(is_default = true)"))
+  @@map("financial_years")
+}
+
+model CompanySettings {
+  id                       String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id               String?   @unique @db.Uuid
+  allow_negative_stock     Boolean?  @default(false)
+  auto_create_ledgers      Boolean?  @default(true)
+  default_warehouse_id     String?   @db.Uuid
+  default_cash_ledger_id   String?   @db.Uuid
+  default_bank_ledger_id   String?   @db.Uuid
+  invoice_prefix           String?   @db.VarChar(20)
+  voucher_numbering_scheme String?   @default("MANUAL") @db.VarChar(50)
+  decimal_precision        Int?      @default(2)
+  rounding_method          String?   @default("NORMAL") @db.VarChar(20)
+  created_at               DateTime? @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime? @default(now()) @db.Timestamptz(6)
+  companies                Company?  @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("company_settings")
+}
+
+model Role {
+  id               String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id       String?          @db.Uuid
+  name             String           @db.VarChar(100)
+  description      String?
+  is_system        Boolean?         @default(false)
+  created_at       DateTime?        @default(now()) @db.Timestamptz(6)
+  approval_actions ApprovalAction[]
+  approval_steps   ApprovalStep[]
+  role_permissions RolePermission[]
+  companies        Company?         @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user_companies   UserCompany[]
+
+  @@unique([company_id, name])
+  @@index([company_id], map: "idx_roles_company")
+  @@map("roles")
+}
+
+model Permission {
+  id               String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  code             String           @unique @db.VarChar(100)
+  name             String           @db.VarChar(255)
+  module           String           @db.VarChar(50)
+  description      String?
+  role_permissions RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  role_id       String     @db.Uuid
+  permission_id String     @db.Uuid
+  permissions   Permission @relation(fields: [permission_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  roles         Role       @relation(fields: [role_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([role_id, permission_id])
+  @@map("role_permissions")
+}
+
+model UserCompany {
+  user_id    String   @db.Uuid
+  company_id String   @db.Uuid
+  role_id    String?  @db.Uuid
+  is_default Boolean? @default(false)
+  companies  Company  @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  roles      Role?    @relation(fields: [role_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users      User     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([user_id, company_id])
+  @@index([company_id], map: "idx_user_companies_company")
+  @@index([user_id], map: "idx_user_companies_user")
+  @@map("user_companies")
+}
+
+model DocumentSequence {
+  id                String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id        String?        @db.Uuid
+  financial_year_id String?        @db.Uuid
+  voucher_type      String         @db.VarChar(50)
+  prefix            String?        @db.VarChar(20)
+  suffix            String?        @db.VarChar(20)
+  current_number    Int?           @default(0)
+  padding_length    Int?           @default(6)
+  reset_yearly      Boolean?       @default(true)
+  is_active         Boolean?       @default(true)
+  created_at        DateTime?      @default(now()) @db.Timestamptz(6)
+  companies         Company?       @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  financial_years   FinancialYear? @relation(fields: [financial_year_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([company_id, financial_year_id, voucher_type])
+  @@map("document_sequences")
+}
+
+model VoucherType {
+  id                 String             @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id         String?            @db.Uuid
+  code               String             @db.VarChar(50)
+  name               String             @db.VarChar(100)
+  category           String             @db.VarChar(50)
+  is_active          Boolean?           @default(true)
+  requires_approval  Boolean?           @default(false)
+  affects_stock      Boolean?           @default(false)
+  affects_accounts   Boolean?           @default(true)
+  default_narration  String?
+  created_at         DateTime?          @default(now()) @db.Timestamptz(6)
+  approval_workflows ApprovalWorkflow[]
+  companies          Company?           @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  vouchers           Voucher[]
+
+  @@unique([company_id, code])
+  @@map("voucher_types")
+}
+
+model ApprovalWorkflow {
+  id                   String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id           String?           @db.Uuid
+  name                 String            @db.VarChar(255)
+  voucher_type_id      String?           @db.Uuid
+  condition_expression String?
+  is_active            Boolean?          @default(true)
+  created_at           DateTime?         @default(now()) @db.Timestamptz(6)
+  approval_requests    ApprovalRequest[]
+  approval_steps       ApprovalStep[]
+  companies            Company?          @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  voucher_types        VoucherType?      @relation(fields: [voucher_type_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  vouchers             Voucher[]
+
+  @@map("approval_workflows")
+}
+
+model ApprovalStep {
+  id                 String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  workflow_id        String?           @db.Uuid
+  step_order         Int
+  role_id            String?           @db.Uuid
+  can_skip           Boolean?          @default(false)
+  roles              Role?             @relation(fields: [role_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  approval_workflows ApprovalWorkflow? @relation(fields: [workflow_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([workflow_id, step_order])
+  @@map("approval_steps")
+}
+
+model Warehouse {
+  id                                                            String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id                                                    String?           @db.Uuid
+  code                                                          String            @db.VarChar(50)
+  name                                                          String            @db.VarChar(255)
+  alias                                                         String?           @db.VarChar(255)
+  address                                                       String?
+  city                                                          String?           @db.VarChar(100)
+  state                                                         String?           @db.VarChar(100)
+  pincode                                                       String?           @db.VarChar(10)
+  contact_person                                                String?           @db.VarChar(255)
+  contact_phone                                                 String?           @db.VarChar(20)
+  contact_email                                                 String?           @db.VarChar(255)
+  is_default                                                    Boolean?          @default(false)
+  is_active                                                     Boolean?          @default(true)
+  created_at                                                    DateTime?         @default(now()) @db.Timestamptz(6)
+  updated_at                                                    DateTime?         @default(now()) @db.Timestamptz(6)
+  items                                                         Item[]
+  stock_adjustments                                             StockAdjustment[]
+  stock_balances                                                StockBalance[]
+  stock_counting                                                StockCounting[]
+  stock_ledger                                                  StockLedger[]
+  stock_transfers_stock_transfers_from_warehouse_idTowarehouses StockTransfer[]   @relation("stock_transfers_from_warehouse_idTowarehouses")
+  stock_transfers_stock_transfers_to_warehouse_idTowarehouses   StockTransfer[]   @relation("stock_transfers_to_warehouse_idTowarehouses")
+  voucher_lines                                                 VoucherLine[]
+  vouchers                                                      Voucher[]
+  companies                                                     Company?          @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([company_id, code])
+  @@index([company_id], map: "idx_warehouses_company")
+  @@map("warehouses")
+}
+
+model PartyGroup {
+  id                 String       @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id         String?      @db.Uuid
+  name               String       @db.VarChar(255)
+  parent_id          String?      @db.Uuid
+  nature             String       @db.VarChar(50)
+  is_system          Boolean?     @default(false)
+  created_at         DateTime?    @default(now()) @db.Timestamptz(6)
+  parties            Party[]
+  companies          Company?     @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  party_groups       PartyGroup?  @relation("party_groupsToparty_groups", fields: [parent_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  other_party_groups PartyGroup[] @relation("party_groupsToparty_groups")
+
+  @@unique([company_id, name])
+  @@map("party_groups")
+}
+
+model Party {
+  id                   String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id           String?          @db.Uuid
+  group_id             String?          @db.Uuid
+  name                 String           @db.VarChar(255)
+  alias                String?          @db.VarChar(255)
+  type                 String           @db.VarChar(20)
+  gstin                String?          @db.VarChar(15)
+  pan                  String?          @db.VarChar(10)
+  address              String?
+  city                 String?          @db.VarChar(100)
+  state                String?          @db.VarChar(100)
+  pincode              String?          @db.VarChar(10)
+  country_code         String?          @default("IN") @db.VarChar(2)
+  phone                String?          @db.VarChar(20)
+  mobile               String?          @db.VarChar(20)
+  email                String?          @db.VarChar(255)
+  contact_person       String?          @db.VarChar(255)
+  credit_limit         Decimal?         @default(0) @db.Decimal(19, 4)
+  credit_days          Int?             @default(0)
+  opening_balance      Decimal?         @default(0) @db.Decimal(19, 4)
+  opening_balance_type String?          @default("DR") @db.VarChar(10)
+  price_category_id    String?          @db.Uuid
+  is_active            Boolean?         @default(true)
+  created_at           DateTime?        @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime?        @default(now()) @db.Timestamptz(6)
+  expense_vouchers     ExpenseVoucher[]
+  companies            Company?         @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  party_groups         PartyGroup?      @relation(fields: [group_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  party_addresses      PartyAddress[]
+  party_contacts       PartyContact[]
+  payments             Payment[]
+  receipts             Receipt[]
+  vouchers             Voucher[]
+
+  @@index([company_id], map: "idx_parties_company")
+  @@index([group_id], map: "idx_parties_group")
+  @@index([gstin], map: "idx_parties_gstin")
+  @@index([type], map: "idx_parties_type")
+  @@map("parties")
+}
+
+model PartyAddress {
+  id             String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  party_id       String?   @db.Uuid
+  address_type   String    @db.VarChar(20)
+  name           String?   @db.VarChar(255)
+  address        String
+  city           String?   @db.VarChar(100)
+  state          String?   @db.VarChar(100)
+  pincode        String?   @db.VarChar(10)
+  country_code   String?   @default("IN") @db.VarChar(2)
+  phone          String?   @db.VarChar(20)
+  contact_person String?   @db.VarChar(255)
+  is_default     Boolean?  @default(false)
+  created_at     DateTime? @default(now()) @db.Timestamptz(6)
+  parties        Party?    @relation(fields: [party_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([party_id], map: "idx_party_addresses_party")
+  @@map("party_addresses")
+}
+
+model PartyContact {
+  id          String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  party_id    String?   @db.Uuid
+  name        String    @db.VarChar(255)
+  designation String?   @db.VarChar(100)
+  phone       String?   @db.VarChar(20)
+  mobile      String?   @db.VarChar(20)
+  email       String?   @db.VarChar(255)
+  is_primary  Boolean?  @default(false)
+  created_at  DateTime? @default(now()) @db.Timestamptz(6)
+  parties     Party?    @relation(fields: [party_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("party_contacts")
+}
+
+model ItemGroup {
+  id                String      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id        String?     @db.Uuid
+  name              String      @db.VarChar(255)
+  parent_id         String?     @db.Uuid
+  description       String?
+  is_system         Boolean?    @default(false)
+  created_at        DateTime?   @default(now()) @db.Timestamptz(6)
+  companies         Company?    @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  item_groups       ItemGroup?  @relation("item_groupsToitem_groups", fields: [parent_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  other_item_groups ItemGroup[] @relation("item_groupsToitem_groups")
+  items             Item[]
+
+  @@unique([company_id, name])
+  @@map("item_groups")
+}
+
+model Unit {
+  id                                                    String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id                                            String?          @db.Uuid
+  code                                                  String           @db.VarChar(20)
+  name                                                  String           @db.VarChar(100)
+  symbol                                                String?          @db.VarChar(10)
+  is_base                                               Boolean?         @default(false)
+  created_at                                            DateTime?        @default(now()) @db.Timestamptz(6)
+  items_items_alternate_unit_idTounits                  Item[]           @relation("items_alternate_unit_idTounits")
+  items_items_unit_idTounits                            Item[]           @relation("items_unit_idTounits")
+  unit_conversions_unit_conversions_from_unit_idTounits UnitConversion[] @relation("unit_conversions_from_unit_idTounits")
+  unit_conversions_unit_conversions_to_unit_idTounits   UnitConversion[] @relation("unit_conversions_to_unit_idTounits")
+  companies                                             Company?         @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  voucher_lines                                         VoucherLine[]
+
+  @@unique([company_id, code])
+  @@map("units")
+}
+
+model UnitConversion {
+  id                                         String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id                                 String?   @db.Uuid
+  from_unit_id                               String?   @db.Uuid
+  to_unit_id                                 String?   @db.Uuid
+  multiplier                                 Decimal   @db.Decimal(19, 6)
+  created_at                                 DateTime? @default(now()) @db.Timestamptz(6)
+  companies                                  Company?  @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  units_unit_conversions_from_unit_idTounits Unit?     @relation("unit_conversions_from_unit_idTounits", fields: [from_unit_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  units_unit_conversions_to_unit_idTounits   Unit?     @relation("unit_conversions_to_unit_idTounits", fields: [to_unit_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([company_id, from_unit_id, to_unit_id])
+  @@map("unit_conversions")
+}
+
+model TaxRate {
+  id              String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id      String?        @db.Uuid
+  name            String         @db.VarChar(100)
+  rate            Decimal        @db.Decimal(5, 2)
+  tax_type        String         @db.VarChar(20)
+  hsn_sac_code    String?        @db.VarChar(20)
+  description     String?
+  is_active       Boolean?       @default(true)
+  effective_from  DateTime?      @default(dbgenerated("CURRENT_DATE")) @db.Date
+  effective_to    DateTime?      @db.Date
+  created_at      DateTime?      @default(now()) @db.Timestamptz(6)
+  tax_group_rates TaxGroupRate[]
+  companies       Company?       @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  voucher_taxes   VoucherTax[]
+
+  @@map("tax_rates")
+}
+
+model TaxGroup {
+  id              String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id      String?        @db.Uuid
+  name            String         @db.VarChar(100)
+  description     String?
+  is_active       Boolean?       @default(true)
+  created_at      DateTime?      @default(now()) @db.Timestamptz(6)
+  items           Item[]
+  tax_group_rates TaxGroupRate[]
+  companies       Company?       @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  voucher_lines   VoucherLine[]
+
+  @@unique([company_id, name])
+  @@map("tax_groups")
+}
+
+model TaxGroupRate {
+  tax_group_id String   @db.Uuid
+  tax_rate_id  String   @db.Uuid
+  tax_groups   TaxGroup @relation(fields: [tax_group_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tax_rates    TaxRate  @relation(fields: [tax_rate_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([tax_group_id, tax_rate_id])
+  @@map("tax_group_rates")
+}
+
+model Brand {
+  id          String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id  String?   @db.Uuid
+  name        String    @db.VarChar(255)
+  description String?
+  is_active   Boolean?  @default(true)
+  created_at  DateTime? @default(now()) @db.Timestamptz(6)
+  companies   Company?  @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  items       Item[]
+
+  @@unique([company_id, name])
+  @@map("brands")
+}
+
+model Item {
+  id                                   String                @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id                           String?               @db.Uuid
+  group_id                             String?               @db.Uuid
+  unit_id                              String?               @db.Uuid
+  alternate_unit_id                    String?               @db.Uuid
+  tax_group_id                         String?               @db.Uuid
+  brand_id                             String?               @db.Uuid
+  code                                 String?               @db.VarChar(100)
+  name                                 String                @db.VarChar(255)
+  alias                                String?               @db.VarChar(255)
+  description                          String?
+  item_type                            String?               @default("PRODUCT") @db.VarChar(20)
+  is_batch_tracked                     Boolean?              @default(false)
+  is_serial_tracked                    Boolean?              @default(false)
+  has_expiry                           Boolean?              @default(false)
+  reorder_level                        Decimal?              @default(0) @db.Decimal(19, 4)
+  reorder_quantity                     Decimal?              @default(0) @db.Decimal(19, 4)
+  standard_rate                        Decimal?              @default(0) @db.Decimal(19, 4)
+  standard_purchase_rate               Decimal?              @default(0) @db.Decimal(19, 4)
+  opening_stock                        Decimal?              @default(0) @db.Decimal(19, 4)
+  opening_rate                         Decimal?              @default(0) @db.Decimal(19, 4)
+  opening_warehouse_id                 String?               @db.Uuid
+  is_active                            Boolean?              @default(true)
+  created_at                           DateTime?             @default(now()) @db.Timestamptz(6)
+  updated_at                           DateTime?             @default(now()) @db.Timestamptz(6)
+  item_prices                          ItemPrice[]
+  units_items_alternate_unit_idTounits Unit?                 @relation("items_alternate_unit_idTounits", fields: [alternate_unit_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  brands                               Brand?                @relation(fields: [brand_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  companies                            Company?              @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  item_groups                          ItemGroup?            @relation(fields: [group_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  warehouses                           Warehouse?            @relation(fields: [opening_warehouse_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tax_groups                           TaxGroup?             @relation(fields: [tax_group_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  units_items_unit_idTounits           Unit?                 @relation("items_unit_idTounits", fields: [unit_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  stock_adjustment_lines               StockAdjustmentLine[]
+  stock_balances                       StockBalance[]
+  stock_counting_lines                 StockCountingLine[]
+  stock_ledger                         StockLedger[]
+  stock_transfer_lines                 StockTransferLine[]
+  voucher_lines                        VoucherLine[]
+
+  @@unique([company_id, code])
+  @@index([company_id], map: "idx_items_active", where: raw("is_active"))
+  @@index([company_id, code], map: "idx_items_code")
+  @@index([company_id], map: "idx_items_company")
+  @@index([group_id], map: "idx_items_group")
+  @@map("items")
+}
+
+model ItemPriceList {
+  id          String      @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id  String?     @db.Uuid
+  name        String      @db.VarChar(255)
+  price_type  String?     @default("SALES") @db.VarChar(20)
+  is_default  Boolean?    @default(false)
+  is_active   Boolean?    @default(true)
+  created_at  DateTime?   @default(now()) @db.Timestamptz(6)
+  companies   Company?    @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  item_prices ItemPrice[]
+
+  @@unique([company_id, name])
+  @@map("item_price_lists")
+}
+
+model ItemPrice {
+  id               String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id       String?        @db.Uuid
+  price_list_id    String?        @db.Uuid
+  item_id          String?        @db.Uuid
+  rate             Decimal        @db.Decimal(19, 4)
+  effective_from   DateTime?      @default(dbgenerated("CURRENT_DATE")) @db.Date
+  effective_to     DateTime?      @db.Date
+  created_at       DateTime?      @default(now()) @db.Timestamptz(6)
+  companies        Company?       @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  items            Item?          @relation(fields: [item_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  item_price_lists ItemPriceList? @relation(fields: [price_list_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([price_list_id, item_id, effective_from])
+  @@map("item_prices")
+}
+
+model AccountGroup {
+  id                   String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id           String?        @db.Uuid
+  name                 String         @db.VarChar(255)
+  parent_id            String?        @db.Uuid
+  nature               String         @db.VarChar(50)
+  affects_gross_profit Boolean?       @default(false)
+  is_system            Boolean?       @default(false)
+  sort_order           Int?           @default(0)
+  created_at           DateTime?      @default(now()) @db.Timestamptz(6)
+  companies            Company?       @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  account_groups       AccountGroup?  @relation("account_groupsToaccount_groups", fields: [parent_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  other_account_groups AccountGroup[] @relation("account_groupsToaccount_groups")
+  ledgers              Ledger[]
+
+  @@unique([company_id, name])
+  @@map("account_groups")
+}
+
+model Ledger {
+  id                   String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id           String?           @db.Uuid
+  group_id             String?           @db.Uuid
+  name                 String            @db.VarChar(255)
+  alias                String?           @db.VarChar(255)
+  opening_balance      Decimal?          @default(0) @db.Decimal(19, 4)
+  opening_balance_type String?           @default("DR") @db.VarChar(10)
+  gstin                String?           @db.VarChar(15)
+  pan                  String?           @db.VarChar(10)
+  address              String?
+  city                 String?           @db.VarChar(100)
+  state                String?           @db.VarChar(100)
+  pincode              String?           @db.VarChar(10)
+  phone                String?           @db.VarChar(20)
+  email                String?           @db.VarChar(255)
+  contact_person       String?           @db.VarChar(255)
+  credit_limit         Decimal?          @default(0) @db.Decimal(19, 4)
+  credit_days          Int?              @default(0)
+  is_bank              Boolean?          @default(false)
+  is_cash              Boolean?          @default(false)
+  is_system            Boolean?          @default(false)
+  is_active            Boolean?          @default(true)
+  created_at           DateTime?         @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime?         @default(now()) @db.Timestamptz(6)
+  bank_accounts        BankAccount?
+  expense_categories   ExpenseCategory[]
+  journal_entries      JournalEntry[]
+  companies            Company?          @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  account_groups       AccountGroup?     @relation(fields: [group_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  voucher_charges      VoucherCharge[]
+  voucher_lines        VoucherLine[]
+
+  @@unique([company_id, name])
+  @@map("ledgers")
+}
+
+model PaymentMode {
+  id                    String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id            String?          @db.Uuid
+  name                  String           @db.VarChar(100)
+  code                  String           @db.VarChar(50)
+  requires_reference    Boolean?         @default(false)
+  requires_bank_account Boolean?         @default(false)
+  is_default            Boolean?         @default(false)
+  is_active             Boolean?         @default(true)
+  sort_order            Int?             @default(0)
+  created_at            DateTime?        @default(now()) @db.Timestamptz(6)
+  expense_vouchers      ExpenseVoucher[]
+  companies             Company?         @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  payments              Payment[]
+  receipts              Receipt[]
+
+  @@unique([company_id, code])
+  @@map("payment_modes")
+}
+
+model BankAccount {
+  id               String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id       String?          @db.Uuid
+  ledger_id        String?          @unique @db.Uuid
+  bank_name        String           @db.VarChar(255)
+  branch           String?          @db.VarChar(255)
+  account_number   String           @db.VarChar(50)
+  ifsc_code        String?          @db.VarChar(20)
+  account_type     String?          @default("CURRENT") @db.VarChar(20)
+  upi_id           String?          @db.VarChar(100)
+  is_default       Boolean?         @default(false)
+  is_active        Boolean?         @default(true)
+  created_at       DateTime?        @default(now()) @db.Timestamptz(6)
+  companies        Company?         @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  ledgers          Ledger?          @relation(fields: [ledger_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  expense_vouchers ExpenseVoucher[]
+  payments         Payment[]
+  receipts         Receipt[]
+
+  @@map("bank_accounts")
+}
+
+model Voucher {
+  id                                                                String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id                                                        String?             @db.Uuid
+  financial_year_id                                                 String?             @db.Uuid
+  voucher_type_id                                                   String?             @db.Uuid
+  voucher_number                                                    String              @db.VarChar(50)
+  date                                                              DateTime            @db.Date
+  party_id                                                          String?             @db.Uuid
+  warehouse_id                                                      String?             @db.Uuid
+  reference_number                                                  String?             @db.VarChar(100)
+  reference_date                                                    DateTime?           @db.Date
+  narration                                                         String?
+  total_amount                                                      Decimal             @default(0) @db.Decimal(19, 4)
+  discount_amount                                                   Decimal?            @default(0) @db.Decimal(19, 4)
+  tax_amount                                                        Decimal?            @default(0) @db.Decimal(19, 4)
+  rounding_amount                                                   Decimal?            @default(0) @db.Decimal(19, 4)
+  status                                                            String?             @default("DRAFT") @db.VarChar(20)
+  approval_workflow_id                                              String?             @db.Uuid
+  current_approval_step                                             Int?                @default(0)
+  created_by                                                        String?             @db.Uuid
+  approved_by                                                       String?             @db.Uuid
+  approved_at                                                       DateTime?           @db.Timestamptz(6)
+  posted_by                                                         String?             @db.Uuid
+  posted_at                                                         DateTime?           @db.Timestamptz(6)
+  cancelled_by                                                      String?             @db.Uuid
+  cancelled_at                                                      DateTime?           @db.Timestamptz(6)
+  cancellation_reason                                               String?
+  reversed_voucher_id                                               String?             @db.Uuid
+  is_opening_entry                                                  Boolean?            @default(false)
+  created_at                                                        DateTime?           @default(now()) @db.Timestamptz(6)
+  updated_at                                                        DateTime?           @default(now()) @db.Timestamptz(6)
+  approval_requests                                                 ApprovalRequest[]
+  expense_vouchers                                                  ExpenseVoucher?
+  journal_entries                                                   JournalEntry[]
+  payment_allocations                                               PaymentAllocation[]
+  payments                                                          Payment[]
+  receipt_allocations                                               ReceiptAllocation[]
+  receipts                                                          Receipt[]
+  stock_adjustments                                                 StockAdjustment[]
+  stock_ledger                                                      StockLedger[]
+  stock_transfers                                                   StockTransfer[]
+  voucher_charges                                                   VoucherCharge[]
+  voucher_lines                                                     VoucherLine[]
+  voucher_reversals_voucher_reversals_original_voucher_idTovouchers VoucherReversal[]   @relation("voucher_reversals_original_voucher_idTovouchers")
+  voucher_reversals_voucher_reversals_reversal_voucher_idTovouchers VoucherReversal[]   @relation("voucher_reversals_reversal_voucher_idTovouchers")
+  voucher_taxes                                                     VoucherTax[]
+  approval_workflows                                                ApprovalWorkflow?   @relation(fields: [approval_workflow_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_vouchers_approved_byTousers                                 User?               @relation("vouchers_approved_byTousers", fields: [approved_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_vouchers_cancelled_byTousers                                User?               @relation("vouchers_cancelled_byTousers", fields: [cancelled_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  companies                                                         Company?            @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users_vouchers_created_byTousers                                  User?               @relation("vouchers_created_byTousers", fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  financial_years                                                   FinancialYear?      @relation(fields: [financial_year_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  parties                                                           Party?              @relation(fields: [party_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users_vouchers_posted_byTousers                                   User?               @relation("vouchers_posted_byTousers", fields: [posted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  vouchers                                                          Voucher?            @relation("vouchersTovouchers", fields: [reversed_voucher_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  other_vouchers                                                    Voucher[]           @relation("vouchersTovouchers")
+  voucher_types                                                     VoucherType?        @relation(fields: [voucher_type_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  warehouses                                                        Warehouse?          @relation(fields: [warehouse_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([company_id, financial_year_id, voucher_type_id, voucher_number])
+  @@index([company_id], map: "idx_vouchers_company")
+  @@index([created_by], map: "idx_vouchers_created_by")
+  @@index([date], map: "idx_vouchers_date")
+  @@index([financial_year_id], map: "idx_vouchers_fy")
+  @@index([company_id, financial_year_id, voucher_type_id, voucher_number], map: "idx_vouchers_number")
+  @@index([party_id], map: "idx_vouchers_party")
+  @@index([status], map: "idx_vouchers_status")
+  @@index([voucher_type_id], map: "idx_vouchers_type")
+  @@map("vouchers")
+}
+
+model VoucherLine {
+  id               String        @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  voucher_id       String?       @db.Uuid
+  line_number      Int
+  item_id          String?       @db.Uuid
+  ledger_id        String?       @db.Uuid
+  description      String?       @db.VarChar(500)
+  quantity         Decimal?      @default(1) @db.Decimal(19, 4)
+  unit_id          String?       @db.Uuid
+  rate             Decimal       @default(0) @db.Decimal(19, 4)
+  discount_percent Decimal?      @default(0) @db.Decimal(5, 2)
+  discount_amount  Decimal?      @default(0) @db.Decimal(19, 4)
+  taxable_amount   Decimal       @default(0) @db.Decimal(19, 4)
+  tax_group_id     String?       @db.Uuid
+  tax_amount       Decimal?      @default(0) @db.Decimal(19, 4)
+  amount           Decimal       @default(0) @db.Decimal(19, 4)
+  warehouse_id     String?       @db.Uuid
+  batch_number     String?       @db.VarChar(100)
+  expiry_date      DateTime?     @db.Date
+  serial_numbers   Json?
+  created_at       DateTime?     @default(now()) @db.Timestamptz(6)
+  stock_ledger     StockLedger[]
+  items            Item?         @relation(fields: [item_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  ledgers          Ledger?       @relation(fields: [ledger_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tax_groups       TaxGroup?     @relation(fields: [tax_group_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  units            Unit?         @relation(fields: [unit_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  vouchers         Voucher?      @relation(fields: [voucher_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  warehouses       Warehouse?    @relation(fields: [warehouse_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([voucher_id, line_number])
+  @@index([item_id], map: "idx_voucher_lines_item")
+  @@index([ledger_id], map: "idx_voucher_lines_ledger")
+  @@index([voucher_id], map: "idx_voucher_lines_voucher")
+  @@map("voucher_lines")
+}
+
+model VoucherTax {
+  id             String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  voucher_id     String?   @db.Uuid
+  tax_rate_id    String?   @db.Uuid
+  taxable_amount Decimal   @default(0) @db.Decimal(19, 4)
+  tax_amount     Decimal   @default(0) @db.Decimal(19, 4)
+  created_at     DateTime? @default(now()) @db.Timestamptz(6)
+  tax_rates      TaxRate?  @relation(fields: [tax_rate_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  vouchers       Voucher?  @relation(fields: [voucher_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("voucher_taxes")
+}
+
+model VoucherCharge {
+  id           String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  voucher_id   String?   @db.Uuid
+  ledger_id    String?   @db.Uuid
+  description  String?   @db.VarChar(255)
+  amount       Decimal   @db.Decimal(19, 4)
+  is_deduction Boolean?  @default(false)
+  created_at   DateTime? @default(now()) @db.Timestamptz(6)
+  ledgers      Ledger?   @relation(fields: [ledger_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  vouchers     Voucher?  @relation(fields: [voucher_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("voucher_charges")
+}
+
+model JournalEntry {
+  id                String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id        String?        @db.Uuid
+  financial_year_id String?        @db.Uuid
+  voucher_id        String?        @db.Uuid
+  ledger_id         String?        @db.Uuid
+  debit             Decimal?       @default(0) @db.Decimal(19, 4)
+  credit            Decimal?       @default(0) @db.Decimal(19, 4)
+  entry_date        DateTime       @db.Date
+  narration         String?
+  is_opening_entry  Boolean?       @default(false)
+  created_at        DateTime?      @default(now()) @db.Timestamptz(6)
+  companies         Company?       @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  financial_years   FinancialYear? @relation(fields: [financial_year_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  ledgers           Ledger?        @relation(fields: [ledger_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  vouchers          Voucher?       @relation(fields: [voucher_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([company_id], map: "idx_journal_entries_company")
+  @@index([entry_date], map: "idx_journal_entries_date")
+  @@index([financial_year_id], map: "idx_journal_entries_fy")
+  @@index([ledger_id], map: "idx_journal_entries_ledger")
+  @@index([voucher_id], map: "idx_journal_entries_voucher")
+  @@map("journal_entries")
+}
+
+model Payment {
+  id                  String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id          String?             @db.Uuid
+  financial_year_id   String?             @db.Uuid
+  voucher_id          String?             @db.Uuid
+  payment_mode_id     String?             @db.Uuid
+  bank_account_id     String?             @db.Uuid
+  party_id            String?             @db.Uuid
+  amount              Decimal             @db.Decimal(19, 4)
+  reference_number    String?             @db.VarChar(100)
+  reference_date      DateTime?           @db.Date
+  narration           String?
+  is_advance          Boolean?            @default(false)
+  allocated_amount    Decimal?            @default(0) @db.Decimal(19, 4)
+  status              String?             @default("PENDING") @db.VarChar(20)
+  created_by          String?             @db.Uuid
+  created_at          DateTime?           @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime?           @default(now()) @db.Timestamptz(6)
+  payment_allocations PaymentAllocation[]
+  bank_accounts       BankAccount?        @relation(fields: [bank_account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  companies           Company?            @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users               User?               @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  financial_years     FinancialYear?      @relation(fields: [financial_year_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  parties             Party?              @relation(fields: [party_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  payment_modes       PaymentMode?        @relation(fields: [payment_mode_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  vouchers            Voucher?            @relation(fields: [voucher_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([party_id], map: "idx_payments_party")
+  @@index([voucher_id], map: "idx_payments_voucher")
+  @@map("payments")
+}
+
+model PaymentAllocation {
+  id                 String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  payment_id         String?   @db.Uuid
+  against_voucher_id String?   @db.Uuid
+  allocated_amount   Decimal   @db.Decimal(19, 4)
+  allocation_date    DateTime? @default(dbgenerated("CURRENT_DATE")) @db.Date
+  created_at         DateTime? @default(now()) @db.Timestamptz(6)
+  vouchers           Voucher?  @relation(fields: [against_voucher_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  payments           Payment?  @relation(fields: [payment_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([payment_id], map: "idx_payment_allocations_payment")
+  @@index([against_voucher_id], map: "idx_payment_allocations_voucher")
+  @@map("payment_allocations")
+}
+
+model Receipt {
+  id                  String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id          String?             @db.Uuid
+  financial_year_id   String?             @db.Uuid
+  voucher_id          String?             @db.Uuid
+  payment_mode_id     String?             @db.Uuid
+  bank_account_id     String?             @db.Uuid
+  party_id            String?             @db.Uuid
+  amount              Decimal             @db.Decimal(19, 4)
+  reference_number    String?             @db.VarChar(100)
+  reference_date      DateTime?           @db.Date
+  narration           String?
+  is_advance          Boolean?            @default(false)
+  allocated_amount    Decimal?            @default(0) @db.Decimal(19, 4)
+  status              String?             @default("PENDING") @db.VarChar(20)
+  created_by          String?             @db.Uuid
+  created_at          DateTime?           @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime?           @default(now()) @db.Timestamptz(6)
+  receipt_allocations ReceiptAllocation[]
+  bank_accounts       BankAccount?        @relation(fields: [bank_account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  companies           Company?            @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users               User?               @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  financial_years     FinancialYear?      @relation(fields: [financial_year_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  parties             Party?              @relation(fields: [party_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  payment_modes       PaymentMode?        @relation(fields: [payment_mode_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  vouchers            Voucher?            @relation(fields: [voucher_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("receipts")
+}
+
+model ReceiptAllocation {
+  id                 String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  receipt_id         String?   @db.Uuid
+  against_voucher_id String?   @db.Uuid
+  allocated_amount   Decimal   @db.Decimal(19, 4)
+  allocation_date    DateTime? @default(dbgenerated("CURRENT_DATE")) @db.Date
+  created_at         DateTime? @default(now()) @db.Timestamptz(6)
+  vouchers           Voucher?  @relation(fields: [against_voucher_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  receipts           Receipt?  @relation(fields: [receipt_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("receipt_allocations")
+}
+
+model StockLedger {
+  id                String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id        String?        @db.Uuid
+  financial_year_id String?        @db.Uuid
+  voucher_id        String?        @db.Uuid
+  voucher_line_id   String?        @db.Uuid
+  item_id           String?        @db.Uuid
+  warehouse_id      String?        @db.Uuid
+  batch_number      String?        @db.VarChar(100)
+  expiry_date       DateTime?      @db.Date
+  transaction_type  String         @db.VarChar(50)
+  direction         String         @db.VarChar(10)
+  quantity          Decimal        @db.Decimal(19, 4)
+  rate              Decimal?       @default(0) @db.Decimal(19, 4)
+  amount            Decimal?       @default(0) @db.Decimal(19, 4)
+  running_balance   Decimal        @db.Decimal(19, 4)
+  valuation_rate    Decimal?       @default(0) @db.Decimal(19, 4)
+  valuation_amount  Decimal?       @default(0) @db.Decimal(19, 4)
+  narration         String?
+  created_at        DateTime?      @default(now()) @db.Timestamptz(6)
+  companies         Company?       @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  financial_years   FinancialYear? @relation(fields: [financial_year_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  items             Item?          @relation(fields: [item_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  vouchers          Voucher?       @relation(fields: [voucher_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  voucher_lines     VoucherLine?   @relation(fields: [voucher_line_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  warehouses        Warehouse?     @relation(fields: [warehouse_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([created_at], map: "idx_stock_ledger_date")
+  @@index([item_id], map: "idx_stock_ledger_item")
+  @@index([voucher_id], map: "idx_stock_ledger_voucher")
+  @@index([warehouse_id], map: "idx_stock_ledger_warehouse")
+  @@map("stock_ledger")
+}
+
+model StockBalance {
+  id                    String     @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id            String?    @db.Uuid
+  item_id               String?    @db.Uuid
+  warehouse_id          String?    @db.Uuid
+  batch_number          String?    @db.VarChar(100)
+  expiry_date           DateTime?  @db.Date
+  quantity              Decimal    @default(0) @db.Decimal(19, 4)
+  valuation_rate        Decimal?   @default(0) @db.Decimal(19, 4)
+  valuation_amount      Decimal?   @default(0) @db.Decimal(19, 4)
+  last_transaction_date DateTime?  @db.Timestamptz(6)
+  updated_at            DateTime?  @default(now()) @db.Timestamptz(6)
+  companies             Company?   @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  items                 Item?      @relation(fields: [item_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  warehouses            Warehouse? @relation(fields: [warehouse_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([company_id, item_id, warehouse_id, batch_number, expiry_date])
+  @@index([company_id], map: "idx_stock_balances_company")
+  @@index([item_id, warehouse_id], map: "idx_stock_balances_item_wh")
+  @@map("stock_balances")
+}
+
+model StockTransfer {
+  id                                                       String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id                                               String?             @db.Uuid
+  financial_year_id                                        String?             @db.Uuid
+  voucher_id                                               String?             @db.Uuid
+  from_warehouse_id                                        String?             @db.Uuid
+  to_warehouse_id                                          String?             @db.Uuid
+  transfer_date                                            DateTime            @db.Date
+  status                                                   String?             @default("DRAFT") @db.VarChar(20)
+  created_by                                               String?             @db.Uuid
+  created_at                                               DateTime?           @default(now()) @db.Timestamptz(6)
+  stock_transfer_lines                                     StockTransferLine[]
+  companies                                                Company?            @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users                                                    User?               @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  financial_years                                          FinancialYear?      @relation(fields: [financial_year_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  warehouses_stock_transfers_from_warehouse_idTowarehouses Warehouse?          @relation("stock_transfers_from_warehouse_idTowarehouses", fields: [from_warehouse_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  warehouses_stock_transfers_to_warehouse_idTowarehouses   Warehouse?          @relation("stock_transfers_to_warehouse_idTowarehouses", fields: [to_warehouse_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  vouchers                                                 Voucher?            @relation(fields: [voucher_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("stock_transfers")
+}
+
+model StockTransferLine {
+  id                String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  transfer_id       String?        @db.Uuid
+  item_id           String?        @db.Uuid
+  quantity          Decimal        @db.Decimal(19, 4)
+  batch_number      String?        @db.VarChar(100)
+  serial_numbers    Json?
+  sent_quantity     Decimal?       @default(0) @db.Decimal(19, 4)
+  received_quantity Decimal?       @default(0) @db.Decimal(19, 4)
+  created_at        DateTime?      @default(now()) @db.Timestamptz(6)
+  items             Item?          @relation(fields: [item_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  stock_transfers   StockTransfer? @relation(fields: [transfer_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("stock_transfer_lines")
+}
+
+model StockAdjustment {
+  id                     String                @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id             String?               @db.Uuid
+  financial_year_id      String?               @db.Uuid
+  voucher_id             String?               @db.Uuid
+  warehouse_id           String?               @db.Uuid
+  adjustment_date        DateTime              @db.Date
+  reason                 String                @db.VarChar(255)
+  created_by             String?               @db.Uuid
+  created_at             DateTime?             @default(now()) @db.Timestamptz(6)
+  stock_adjustment_lines StockAdjustmentLine[]
+  companies              Company?              @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users                  User?                 @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  financial_years        FinancialYear?        @relation(fields: [financial_year_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  vouchers               Voucher?              @relation(fields: [voucher_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  warehouses             Warehouse?            @relation(fields: [warehouse_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@map("stock_adjustments")
+}
+
+model StockAdjustmentLine {
+  id                  String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  adjustment_id       String?          @db.Uuid
+  item_id             String?          @db.Uuid
+  batch_number        String?          @db.VarChar(100)
+  expiry_date         DateTime?        @db.Date
+  system_quantity     Decimal          @db.Decimal(19, 4)
+  physical_quantity   Decimal          @db.Decimal(19, 4)
+  difference_quantity Decimal?         @default(dbgenerated("(physical_quantity - system_quantity)")) @db.Decimal(19, 4)
+  valuation_rate      Decimal?         @db.Decimal(19, 4)
+  difference_amount   Decimal?         @default(dbgenerated("((physical_quantity - system_quantity) * COALESCE(valuation_rate, (0)::numeric))")) @db.Decimal(19, 4)
+  created_at          DateTime?        @default(now()) @db.Timestamptz(6)
+  stock_adjustments   StockAdjustment? @relation(fields: [adjustment_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  items               Item?            @relation(fields: [item_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@map("stock_adjustment_lines")
+}
+
+model StockCounting {
+  id                   String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id           String?             @db.Uuid
+  financial_year_id    String?             @db.Uuid
+  warehouse_id         String?             @db.Uuid
+  counting_date        DateTime            @db.Date
+  status               String?             @default("DRAFT") @db.VarChar(20)
+  created_by           String?             @db.Uuid
+  created_at           DateTime?           @default(now()) @db.Timestamptz(6)
+  companies            Company?            @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users                User?               @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  financial_years      FinancialYear?      @relation(fields: [financial_year_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  warehouses           Warehouse?          @relation(fields: [warehouse_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  stock_counting_lines StockCountingLine[]
+
+  @@map("stock_counting")
+}
+
+model StockCountingLine {
+  id                  String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  counting_id         String?        @db.Uuid
+  item_id             String?        @db.Uuid
+  batch_number        String?        @db.VarChar(100)
+  expiry_date         DateTime?      @db.Date
+  system_quantity     Decimal        @db.Decimal(19, 4)
+  counted_quantity    Decimal        @db.Decimal(19, 4)
+  difference_quantity Decimal?       @default(dbgenerated("(counted_quantity - system_quantity)")) @db.Decimal(19, 4)
+  valuation_rate      Decimal?       @db.Decimal(19, 4)
+  created_at          DateTime?      @default(now()) @db.Timestamptz(6)
+  stock_counting      StockCounting? @relation(fields: [counting_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  items               Item?          @relation(fields: [item_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@map("stock_counting_lines")
+}
+
+model ExpenseCategory {
+  id                       String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id               String?           @db.Uuid
+  name                     String            @db.VarChar(255)
+  parent_id                String?           @db.Uuid
+  ledger_id                String?           @db.Uuid
+  is_active                Boolean?          @default(true)
+  created_at               DateTime?         @default(now()) @db.Timestamptz(6)
+  companies                Company?          @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  ledgers                  Ledger?           @relation(fields: [ledger_id], references: [id], onUpdate: NoAction)
+  expense_categories       ExpenseCategory?  @relation("expense_categoriesToexpense_categories", fields: [parent_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  other_expense_categories ExpenseCategory[] @relation("expense_categoriesToexpense_categories")
+  expense_vouchers         ExpenseVoucher[]
+
+  @@unique([company_id, name])
+  @@map("expense_categories")
+}
+
+model ExpenseVoucher {
+  id                  String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id          String?          @db.Uuid
+  financial_year_id   String?          @db.Uuid
+  voucher_id          String?          @unique @db.Uuid
+  expense_category_id String?          @db.Uuid
+  party_id            String?          @db.Uuid
+  amount              Decimal          @db.Decimal(19, 4)
+  tax_amount          Decimal?         @default(0) @db.Decimal(19, 4)
+  payment_mode_id     String?          @db.Uuid
+  bank_account_id     String?          @db.Uuid
+  reference_number    String?          @db.VarChar(100)
+  reference_date      DateTime?        @db.Date
+  narration           String?
+  created_by          String?          @db.Uuid
+  created_at          DateTime?        @default(now()) @db.Timestamptz(6)
+  bank_accounts       BankAccount?     @relation(fields: [bank_account_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  companies           Company?         @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users               User?            @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  expense_categories  ExpenseCategory? @relation(fields: [expense_category_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  financial_years     FinancialYear?   @relation(fields: [financial_year_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  parties             Party?           @relation(fields: [party_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  payment_modes       PaymentMode?     @relation(fields: [payment_mode_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  vouchers            Voucher?         @relation(fields: [voucher_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("expense_vouchers")
+}
+
+model ApprovalRequest {
+  id                 String            @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id         String?           @db.Uuid
+  workflow_id        String?           @db.Uuid
+  voucher_id         String?           @db.Uuid
+  current_step       Int?              @default(0)
+  status             String?           @default("PENDING") @db.VarChar(20)
+  requested_by       String?           @db.Uuid
+  requested_at       DateTime?         @default(now()) @db.Timestamptz(6)
+  completed_at       DateTime?         @db.Timestamptz(6)
+  approval_actions   ApprovalAction[]
+  companies          Company?          @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users              User?             @relation(fields: [requested_by], references: [id], onUpdate: NoAction)
+  vouchers           Voucher?          @relation(fields: [voucher_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  approval_workflows ApprovalWorkflow? @relation(fields: [workflow_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([status], map: "idx_approval_requests_status")
+  @@index([voucher_id], map: "idx_approval_requests_voucher")
+  @@map("approval_requests")
+}
+
+model ApprovalAction {
+  id                String           @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  request_id        String?          @db.Uuid
+  step_order        Int
+  role_id           String?          @db.Uuid
+  action_by         String?          @db.Uuid
+  action            String           @db.VarChar(20)
+  remarks           String?
+  acted_at          DateTime?        @default(now()) @db.Timestamptz(6)
+  users             User?            @relation(fields: [action_by], references: [id], onUpdate: NoAction)
+  approval_requests ApprovalRequest? @relation(fields: [request_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  roles             Role?            @relation(fields: [role_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([request_id, step_order])
+  @@map("approval_actions")
+}
+
+model VoucherReversal {
+  id                                                       String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id                                               String?   @db.Uuid
+  original_voucher_id                                      String?   @db.Uuid
+  reversal_voucher_id                                      String?   @db.Uuid
+  reason                                                   String    @db.VarChar(500)
+  reversed_by                                              String?   @db.Uuid
+  reversed_at                                              DateTime? @default(now()) @db.Timestamptz(6)
+  companies                                                Company?  @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  vouchers_voucher_reversals_original_voucher_idTovouchers Voucher?  @relation("voucher_reversals_original_voucher_idTovouchers", fields: [original_voucher_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  vouchers_voucher_reversals_reversal_voucher_idTovouchers Voucher?  @relation("voucher_reversals_reversal_voucher_idTovouchers", fields: [reversal_voucher_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  users                                                    User?     @relation(fields: [reversed_by], references: [id], onUpdate: NoAction)
+
+  @@map("voucher_reversals")
+}
+
+model AuditLog {
+  id          String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id  String?   @db.Uuid
+  user_id     String?   @db.Uuid
+  entity_type String    @db.VarChar(100)
+  entity_id   String?   @db.Uuid
+  action      String    @db.VarChar(50)
+  old_values  Json?
+  new_values  Json?
+  ip_address  String?   @db.Inet
+  user_agent  String?
+  request_id  String?   @db.Uuid
+  created_at  DateTime? @default(now()) @db.Timestamptz(6)
+  companies   Company?  @relation(fields: [company_id], references: [id], onUpdate: NoAction)
+  users       User?     @relation(fields: [user_id], references: [id], onUpdate: NoAction)
+
+  @@index([company_id], map: "idx_audit_logs_company")
+  @@index([created_at], map: "idx_audit_logs_created")
+  @@index([entity_type, entity_id], map: "idx_audit_logs_entity")
+  @@index([user_id], map: "idx_audit_logs_user")
+  @@map("audit_logs")
+}
+
+model SystemEvent {
+  id         String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id String?   @db.Uuid
+  event_type String    @db.VarChar(100)
+  event_data Json?
+  severity   String?   @default("INFO") @db.VarChar(20)
+  created_at DateTime? @default(now()) @db.Timestamptz(6)
+  companies  Company?  @relation(fields: [company_id], references: [id], onUpdate: NoAction)
+
+  @@map("system_events")
+}
+
+model Notification {
+  id          String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  company_id  String?   @db.Uuid
+  user_id     String?   @db.Uuid
+  type        String    @db.VarChar(50)
+  title       String    @db.VarChar(255)
+  message     String?
+  entity_type String?   @db.VarChar(100)
+  entity_id   String?   @db.Uuid
+  is_read     Boolean?  @default(false)
+  read_at     DateTime? @db.Timestamptz(6)
+  created_at  DateTime? @default(now()) @db.Timestamptz(6)
+  companies   Company?  @relation(fields: [company_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users       User?     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([is_read], map: "idx_notifications_read", where: raw("(NOT is_read)"))
+  @@index([user_id], map: "idx_notifications_user")
+  @@map("notifications")
+}

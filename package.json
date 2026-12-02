@@ -1,0 +1,30 @@
+{
+  "name": "pos1",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "prisma:generate": "prisma generate",
+    "prisma:seed": "prisma db seed",
+    "typecheck": "tsc --noEmit",
+    "db:seed": "prisma db seed",
+    "dev:backend": "tsx watch packages/backend/src/server.ts",
+    "typecheck:backend": "tsc --noEmit --project packages/backend/tsconfig.json"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "bcrypt": "^6.0.0",
+    "dotenv": "^18.0.10",
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@prisma/prisma7": "^7.10.1",
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.11.0",
+    "prisma": "^7.10.1",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,0 +1,50 @@
+# POS Database Schema (Subset of 68 tables)
+
+-- Core entities
+users (1) ||--o{ user_sessions : creates
+users (1) ||--o{ user_companies : manages
+companies (1) ||--o{ financial_years : has
+companies (1) ||--|| user_companies : owns
+companies (1) ||--o{ parties : has
+companies (1) ||--o{ ledgers : accounts
+companies (1) ||--o{ account_groups : groups
+companies (1) ||--o{ vouchers : issues
+
+-- Party relations
+parties (1) ||--o{ party_addresses : has
+parties (1) ||--o{ party_contacts : has
+parties (1) ||--o{ voucher_lines : transacts_with (as party_id)
+
+-- Item relations
+item_groups (1) ||--o{ items : groups
+items (1) ||--o{ voucher_lines : contains
+items (1) ||--o{ stock_ledger : moves
+
+-- Warehouse relations
+warehouses (1) ||--o{ stock_ledger : stores
+warehouses (1) ||--o{ stock_balances : snapshots
+warehouses (1) ||--o{ stock_transfers : from
+warehouses (1) ||--o{ stock_transfers : to
+warehouses (1) ||--o{ stock_adjustments : adjusted
+
+-- Transaction relations
+voucher_types (1) ||--o{ vouchers : of_type
+vouchers (1) ||--o{ voucher_lines : contains
+vouchers (1) ||--o{ voucher_taxes : inherits
+vouchers (1) ||--o{ voucher_charges : inherits
+vouchers (1) ||--o{ journal_entries : posts
+vouchers (1) ||--o{ stock_ledger : records
+vouchers (1) ||--o{ payment : receives
+vouchers (1) ||--o{ receipt : processed_as
+
+-- Approval relations
+approval_workflows (1) ||--o{ approval_requests : routes_to
+approval_requests (1) ||--o{ approval_actions : at_step
+
+-- Accounting relations
+ledgers (1) ||--o{ journal_entries : debits_and_credits
+ledgers (1) ||--o{ bank_accounts : bank_of
+payment_modes (1) ||--o{ payment : uses
+payment_modes (1) ||--o{ receipt : uses
+bank_accounts (1) ||--o{ payment : moves
+bank_accounts (1) ||--o{ receipt : moves

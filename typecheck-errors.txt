@@ -1,0 +1,212 @@
+
+> typecheck:backend
+> tsc --noEmit --project packages/backend/tsconfig.json
+
+packages/backend/src/routes/items.ts(98,15): error TS2339: Property 'page' does not exist on type 'unknown'.
+packages/backend/src/routes/items.ts(98,21): error TS2339: Property 'limit' does not exist on type 'unknown'.
+packages/backend/src/routes/items.ts(98,28): error TS2339: Property 'search' does not exist on type 'unknown'.
+packages/backend/src/routes/items.ts(98,36): error TS2339: Property 'group_id' does not exist on type 'unknown'.
+packages/backend/src/routes/items.ts(98,46): error TS2339: Property 'is_active' does not exist on type 'unknown'.
+packages/backend/src/routes/items.ts(98,57): error TS2339: Property 'sort_by' does not exist on type 'unknown'.
+packages/backend/src/routes/items.ts(98,66): error TS2339: Property 'sort_order' does not exist on type 'unknown'.
+packages/backend/src/routes/items.ts(155,22): error TS18046: 'request.params' is of type 'unknown'.
+packages/backend/src/routes/items.ts(188,11): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(193,11): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(195,54): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(204,9): error TS2698: Spread types may only be created from object types.
+packages/backend/src/routes/items.ts(205,35): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(206,43): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(207,46): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(208,43): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(209,52): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(210,43): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(211,42): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(212,13): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(212,62): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(213,13): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(213,76): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(214,13): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(214,96): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(215,13): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(215,65): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(216,13): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(216,57): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(217,13): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(217,73): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(262,15): error TS2339: Property 'id' does not exist on type 'unknown'.
+packages/backend/src/routes/items.ts(275,11): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(275,24): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(277,54): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(285,52): error TS2698: Spread types may only be created from object types.
+packages/backend/src/routes/items.ts(286,11): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(286,77): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(287,11): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(287,83): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(288,11): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(288,77): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(289,11): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(289,95): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(290,11): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(290,77): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(291,11): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(291,75): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(294,11): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(294,68): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(295,11): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(295,82): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(296,11): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(296,102): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(297,11): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(297,71): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(298,11): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(298,63): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(299,11): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(299,79): error TS18046: 'data' is of type 'unknown'.
+packages/backend/src/routes/items.ts(315,9): error TS2322: Type '{ name: string; id: string; is_active: boolean | null; created_at: Date | null; updated_at: Date | null; company_id: string | null; description: string | null; group_id: string | null; ... 16 more ...; opening_warehouse_id: string | null; }' is not assignable to type 'void'.
+packages/backend/src/routes/items.ts(341,5): error TS2345: Argument of type '(request: FastifyRequest<{ Params: { id: string; }; }>, reply: FastifyReply) => Promise<void>' is not assignable to parameter of type 'RouteHandlerMethod<RawServerDefault, IncomingMessage, ServerResponse<IncomingMessage>, RouteGenericInterface, unknown, { ...; }, FastifyTypeProviderDefault, FastifyBaseLogger>'.
+  Types of parameters 'request' and 'request' are incompatible.
+    Type 'FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, { readonly tags: readonly ["Items"]; readonly summary: "Delete an item (soft delete by setting is_active=false)"; readonly params: ZodObject<...>; readonly response: { ...; }; }, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFa...' is not assignable to type 'FastifyRequest<{ Params: { id: string; }; }, RawServerDefault, IncomingMessage, FastifySchema, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>'.
+      Type 'RouteGenericInterface' is not assignable to type '{ Params: { id: string; }; }'.
+        Types of property 'Params' are incompatible.
+          Type 'unknown' is not assignable to type '{ id: string; }'.
+packages/backend/src/routes/items.ts(359,7): error TS2322: Type '{ message: string; }' is not assignable to type 'void'.
+packages/backend/src/routes/parties.ts(111,5): error TS2345: Argument of type '(request: FastifyRequest<{ Querystring: z.infer<typeof partyQuerySchema>; }>, reply: FastifyReply) => Promise<{ data: { name: string; id: string; email: string | null; phone: string | null; ... 20 more ...; price_category_id: string | null; }[]; pagination: { ...; }; }>' is not assignable to parameter of type 'RouteHandlerMethod<RawServerDefault, IncomingMessage, ServerResponse<IncomingMessage>, RouteGenericInterface, unknown, { ...; }, FastifyTypeProviderDefault, FastifyBaseLogger>'.
+  Types of parameters 'request' and 'request' are incompatible.
+    Type 'FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, { readonly tags: readonly ["Parties"]; readonly summary: "List parties with pagination and filters"; readonly querystring: ZodObject<...>; readonly response: { ...; }; }, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyReq...' is not assignable to type 'FastifyRequest<{ Querystring: { sort_order: "asc" | "desc"; limit: number; page: number; sort_by: "name" | "created_at" | "updated_at"; search?: string | undefined; is_active?: boolean | undefined; type?: "CUSTOMER" | ... 4 more ... | undefined; }; }, ... 6 more ..., ResolveFastifyRequestType<...>>'.
+      Type 'RouteGenericInterface' is not assignable to type '{ Querystring: { sort_order: "asc" | "desc"; limit: number; page: number; sort_by: "name" | "created_at" | "updated_at"; search?: string | undefined; is_active?: boolean | undefined; type?: "CUSTOMER" | ... 4 more ... | undefined; }; }'.
+        Types of property 'Querystring' are incompatible.
+          Type 'unknown' is not assignable to type '{ sort_order: "asc" | "desc"; limit: number; page: number; sort_by: "name" | "created_at" | "updated_at"; search?: string | undefined; is_active?: boolean | undefined; type?: "CUSTOMER" | ... 4 more ... | undefined; }'.
+packages/backend/src/routes/parties.ts(169,5): error TS2345: Argument of type '(request: FastifyRequest<{ Params: { id: string; }; }>, reply: FastifyReply) => Promise<{ name: string; id: string; email: string | null; phone: string | null; is_active: boolean | null; ... 19 more ...; price_category_id: string | null; }>' is not assignable to parameter of type 'RouteHandlerMethod<RawServerDefault, IncomingMessage, ServerResponse<IncomingMessage>, RouteGenericInterface, unknown, { ...; }, FastifyTypeProviderDefault, FastifyBaseLogger>'.
+  Types of parameters 'request' and 'request' are incompatible.
+    Type 'FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, { readonly tags: readonly ["Parties"]; readonly summary: "Get party by ID"; readonly params: ZodObject<...>; readonly response: { ...; }; }, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>' is not assignable to type 'FastifyRequest<{ Params: { id: string; }; }, RawServerDefault, IncomingMessage, FastifySchema, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>'.
+      Type 'RouteGenericInterface' is not assignable to type '{ Params: { id: string; }; }'.
+        Types of property 'Params' are incompatible.
+          Type 'unknown' is not assignable to type '{ id: string; }'.
+packages/backend/src/routes/parties.ts(201,5): error TS2345: Argument of type '(request: FastifyRequest<{ Body: z.infer<typeof partyCreateSchema>; }>, reply: FastifyReply) => Promise<never>' is not assignable to parameter of type 'RouteHandlerMethod<RawServerDefault, IncomingMessage, ServerResponse<IncomingMessage>, RouteGenericInterface, unknown, { ...; }, FastifyTypeProviderDefault, FastifyBaseLogger>'.
+  Types of parameters 'request' and 'request' are incompatible.
+    Type 'FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, { readonly tags: readonly ["Parties"]; readonly summary: "Create a new party"; readonly body: ZodObject<...>; readonly response: { ...; }; }, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>' is not assignable to type 'FastifyRequest<{ Body: { name: string; is_active: boolean; company_id: string; type: "CUSTOMER" | "SUPPLIER" | "BOTH" | "EMPLOYEE" | "OTHER"; country_code: string; opening_balance: string; opening_balance_type: "DEBIT" | "CREDIT"; ... 21 more ...; bank_branch?: string | undefined; }; }, ... 6 more ..., ResolveFastif...'.
+      Type 'RouteGenericInterface' is not assignable to type '{ Body: { name: string; is_active: boolean; company_id: string; type: "CUSTOMER" | "SUPPLIER" | "BOTH" | "EMPLOYEE" | "OTHER"; country_code: string; opening_balance: string; opening_balance_type: "DEBIT" | "CREDIT"; ... 21 more ...; bank_branch?: string | undefined; }; }'.
+        Types of property 'Body' are incompatible.
+          Type 'unknown' is not assignable to type '{ name: string; is_active: boolean; company_id: string; type: "CUSTOMER" | "SUPPLIER" | "BOTH" | "EMPLOYEE" | "OTHER"; country_code: string; opening_balance: string; opening_balance_type: "DEBIT" | "CREDIT"; ... 21 more ...; bank_branch?: string | undefined; }'.
+packages/backend/src/routes/parties.ts(223,9): error TS2353: Object literal may only specify known properties, and 'company' does not exist in type 'PartyCreateInput'.
+packages/backend/src/routes/parties.ts(262,5): error TS2345: Argument of type '(request: FastifyRequest<{ Params: { id: string; }; Body: z.infer<typeof partyUpdateSchema>; }>, reply: FastifyReply) => Promise<{ name: string; id: string; email: string | null; ... 21 more ...; price_category_id: string | null; }>' is not assignable to parameter of type 'RouteHandlerMethod<RawServerDefault, IncomingMessage, ServerResponse<IncomingMessage>, RouteGenericInterface, unknown, { ...; }, FastifyTypeProviderDefault, FastifyBaseLogger>'.
+  Types of parameters 'request' and 'request' are incompatible.
+    Type 'FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, { readonly tags: readonly ["Parties"]; readonly summary: "Update a party"; readonly params: ZodObject<...>; readonly body: ZodObject<...>; readonly response: { ...; }; }, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyReq...' is not assignable to type 'FastifyRequest<{ Params: { id: string; }; Body: { name?: string | undefined; email?: string | undefined; phone?: string | undefined; is_active?: boolean | undefined; type?: "CUSTOMER" | "SUPPLIER" | "BOTH" | "EMPLOYEE" | "OTHER" | undefined; ... 22 more ...; bank_branch?: string | undefined; }; }, ... 6 more ..., Re...'.
+      Type 'RouteGenericInterface' is not assignable to type '{ Params: { id: string; }; Body: { name?: string | undefined; email?: string | undefined; phone?: string | undefined; is_active?: boolean | undefined; type?: "CUSTOMER" | "SUPPLIER" | "BOTH" | "EMPLOYEE" | "OTHER" | undefined; ... 22 more ...; bank_branch?: string | undefined; }; }'.
+        Types of property 'Params' are incompatible.
+          Type 'unknown' is not assignable to type '{ id: string; }'.
+packages/backend/src/routes/parties.ts(325,5): error TS2345: Argument of type '(request: FastifyRequest<{ Params: { id: string; }; }>, reply: FastifyReply) => Promise<{ message: string; }>' is not assignable to parameter of type 'RouteHandlerMethod<RawServerDefault, IncomingMessage, ServerResponse<IncomingMessage>, RouteGenericInterface, unknown, { ...; }, FastifyTypeProviderDefault, FastifyBaseLogger>'.
+  Types of parameters 'request' and 'request' are incompatible.
+    Type 'FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, { readonly tags: readonly ["Parties"]; readonly summary: "Delete a party (soft delete by setting is_active=false)"; readonly params: ZodObject<...>; readonly response: { ...; }; }, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, Resolve...' is not assignable to type 'FastifyRequest<{ Params: { id: string; }; }, RawServerDefault, IncomingMessage, FastifySchema, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>'.
+      Type 'RouteGenericInterface' is not assignable to type '{ Params: { id: string; }; }'.
+        Types of property 'Params' are incompatible.
+          Type 'unknown' is not assignable to type '{ id: string; }'.
+packages/backend/src/routes/stock.ts(140,5): error TS2345: Argument of type '(request: FastifyRequest<{ Querystring: z.infer<typeof stockQuerySchema>; }>, reply: FastifyReply) => Promise<{ data: any; pagination: { page: number; limit: number; total: number; totalPages: number; }; }>' is not assignable to parameter of type 'RouteHandlerMethod<RawServerDefault, IncomingMessage, ServerResponse<IncomingMessage>, RouteGenericInterface, unknown, { ...; }, FastifyTypeProviderDefault, FastifyBaseLogger>'.
+  Types of parameters 'request' and 'request' are incompatible.
+    Type 'FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, { readonly tags: readonly ["Stock"]; readonly summary: "List current stock balances with pagination and filters"; readonly querystring: ZodObject<...>; readonly response: { ...; }; }, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, Reso...' is not assignable to type 'FastifyRequest<{ Querystring: { sort_order: "asc" | "desc"; limit: number; page: number; sort_by: "updated_at" | "quantity" | "item_name" | "warehouse_name"; warehouse_id?: string | undefined; item_id?: string | undefined; batch_number?: string | undefined; low_stock?: boolean | undefined; }; }, ... 6 more ..., Reso...'.
+      Type 'RouteGenericInterface' is not assignable to type '{ Querystring: { sort_order: "asc" | "desc"; limit: number; page: number; sort_by: "updated_at" | "quantity" | "item_name" | "warehouse_name"; warehouse_id?: string | undefined; item_id?: string | undefined; batch_number?: string | undefined; low_stock?: boolean | undefined; }; }'.
+        Types of property 'Querystring' are incompatible.
+          Type 'unknown' is not assignable to type '{ sort_order: "asc" | "desc"; limit: number; page: number; sort_by: "updated_at" | "quantity" | "item_name" | "warehouse_name"; warehouse_id?: string | undefined; item_id?: string | undefined; batch_number?: string | undefined; low_stock?: boolean | undefined; }'.
+packages/backend/src/routes/stock.ts(207,5): error TS2345: Argument of type '(request: FastifyRequest<{ Params: { id: string; }; }>, reply: FastifyReply) => Promise<any>' is not assignable to parameter of type 'RouteHandlerMethod<RawServerDefault, IncomingMessage, ServerResponse<IncomingMessage>, RouteGenericInterface, unknown, { ...; }, FastifyTypeProviderDefault, FastifyBaseLogger>'.
+  Types of parameters 'request' and 'request' are incompatible.
+    Type 'FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, { readonly tags: readonly ["Stock"]; readonly summary: "Get stock balance by ID"; readonly params: ZodObject<...>; readonly response: { ...; }; }, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>' is not assignable to type 'FastifyRequest<{ Params: { id: string; }; }, RawServerDefault, IncomingMessage, FastifySchema, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>'.
+      Type 'RouteGenericInterface' is not assignable to type '{ Params: { id: string; }; }'.
+        Types of property 'Params' are incompatible.
+          Type 'unknown' is not assignable to type '{ id: string; }'.
+packages/backend/src/routes/stock.ts(257,5): error TS2345: Argument of type '(request: FastifyRequest<{ Querystring: any; }>, reply: FastifyReply) => Promise<{ data: any; pagination: { page: any; limit: any; total: number; totalPages: number; }; }>' is not assignable to parameter of type 'RouteHandlerMethod<RawServerDefault, IncomingMessage, ServerResponse<IncomingMessage>, RouteGenericInterface, unknown, { ...; }, FastifyTypeProviderDefault, FastifyBaseLogger>'.
+  Types of parameters 'request' and 'request' are incompatible.
+    Type 'FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, { readonly tags: readonly ["Stock"]; readonly summary: "List stock ledger entries with pagination and filters"; readonly querystring: ZodObject<...>; readonly response: { ...; }; }, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, Resolv...' is not assignable to type 'FastifyRequest<{ Querystring: any; }, RawServerDefault, IncomingMessage, FastifySchema, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>'.
+      Type 'RouteGenericInterface' is not assignable to type '{ Querystring: any; }'.
+        Property 'Querystring' is optional in type 'RouteGenericInterface' but required in type '{ Querystring: any; }'.
+packages/backend/src/routes/stock.ts(259,15): error TS2339: Property 'page' does not exist on type 'unknown'.
+packages/backend/src/routes/stock.ts(259,21): error TS2339: Property 'limit' does not exist on type 'unknown'.
+packages/backend/src/routes/stock.ts(259,28): error TS2339: Property 'item_id' does not exist on type 'unknown'.
+packages/backend/src/routes/stock.ts(259,37): error TS2339: Property 'warehouse_id' does not exist on type 'unknown'.
+packages/backend/src/routes/stock.ts(259,51): error TS2339: Property 'batch_number' does not exist on type 'unknown'.
+packages/backend/src/routes/stock.ts(259,65): error TS2339: Property 'transaction_type' does not exist on type 'unknown'.
+packages/backend/src/routes/stock.ts(259,83): error TS2339: Property 'voucher_id' does not exist on type 'unknown'.
+packages/backend/src/routes/stock.ts(259,95): error TS2339: Property 'from_date' does not exist on type 'unknown'.
+packages/backend/src/routes/stock.ts(259,106): error TS2339: Property 'to_date' does not exist on type 'unknown'.
+packages/backend/src/routes/stock.ts(259,115): error TS2339: Property 'sort_by' does not exist on type 'unknown'.
+packages/backend/src/routes/stock.ts(259,124): error TS2339: Property 'sort_order' does not exist on type 'unknown'.
+packages/backend/src/routes/stock.ts(327,5): error TS2345: Argument of type '(request: FastifyRequest<{ Body: z.infer<typeof stockAdjustmentSchema>; }>, reply: FastifyReply) => Promise<{ message: string; stock_balance: any; ledger_entry: any; }>' is not assignable to parameter of type 'RouteHandlerMethod<RawServerDefault, IncomingMessage, ServerResponse<IncomingMessage>, RouteGenericInterface, unknown, { ...; }, FastifyTypeProviderDefault, FastifyBaseLogger>'.
+  Types of parameters 'request' and 'request' are incompatible.
+    Type 'FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, { readonly tags: readonly ["Stock"]; readonly summary: "Adjust stock balance (increase, decrease, or set)"; readonly body: ZodObject<...>; readonly response: { ...; }; }, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyReq...' is not assignable to type 'FastifyRequest<{ Body: { company_id: string; warehouse_id: string; item_id: string; quantity: string; adjustment_type: "INCREASE" | "DECREASE" | "SET"; reason?: string | undefined; batch_number?: string | undefined; reference_type?: string | undefined; reference_id?: string | undefined; }; }, ... 6 more ..., Resolve...'.
+      Type 'RouteGenericInterface' is not assignable to type '{ Body: { company_id: string; warehouse_id: string; item_id: string; quantity: string; adjustment_type: "INCREASE" | "DECREASE" | "SET"; reason?: string | undefined; batch_number?: string | undefined; reference_type?: string | undefined; reference_id?: string | undefined; }; }'.
+        Types of property 'Body' are incompatible.
+          Type 'unknown' is not assignable to type '{ company_id: string; warehouse_id: string; item_id: string; quantity: string; adjustment_type: "INCREASE" | "DECREASE" | "SET"; reason?: string | undefined; batch_number?: string | undefined; reference_type?: string | undefined; reference_id?: string | undefined; }'.
+packages/backend/src/routes/stock.ts(488,5): error TS2345: Argument of type '(request: FastifyRequest<{ Body: z.infer<typeof stockTransferSchema>; }>, reply: FastifyReply) => Promise<{ message: string; from_stock_balance: any; to_stock_balance: any; from_ledger_entry: any; to_ledger_entry: any; }>' is not assignable to parameter of type 'RouteHandlerMethod<RawServerDefault, IncomingMessage, ServerResponse<IncomingMessage>, RouteGenericInterface, unknown, { ...; }, FastifyTypeProviderDefault, FastifyBaseLogger>'.
+  Types of parameters 'request' and 'request' are incompatible.
+    Type 'FastifyRequest<RouteGenericInterface, RawServerDefault, IncomingMessage, { readonly tags: readonly ["Stock"]; readonly summary: "Transfer stock between warehouses"; readonly body: ZodObject<...>; readonly response: { ...; }; }, FastifyTypeProviderDefault, unknown, FastifyBaseLogger, ResolveFastifyRequestType<...>>' is not assignable to type 'FastifyRequest<{ Body: { company_id: string; from_warehouse_id: string; to_warehouse_id: string; item_id: string; quantity: string; reason?: string | undefined; batch_number?: string | undefined; }; }, ... 6 more ..., ResolveFastifyRequestType<...>>'.
+      Type 'RouteGenericInterface' is not assignable to type '{ Body: { company_id: string; from_warehouse_id: string; to_warehouse_id: string; item_id: string; quantity: string; reason?: string | undefined; batch_number?: string | undefined; }; }'.
+        Types of property 'Body' are incompatible.
+          Type 'unknown' is not assignable to type '{ company_id: string; from_warehouse_id: string; to_warehouse_id: string; item_id: string; quantity: string; reason?: string | undefined; batch_number?: string | undefined; }'.
+packages/backend/src/routes/sync.ts(34,15): error TS2339: Property 'last_sync_at' does not exist on type 'unknown'.
+packages/backend/src/routes/vouchers.ts(190,37): error TS2339: Property 'stockLevel' does not exist on type 'TransactionClient'.
+packages/backend/src/routes/vouchers.ts(230,38): error TS2339: Property 'prefix' does not exist on type '{ name: string; id: string; is_active: boolean | null; created_at: Date | null; company_id: string | null; code: string; category: string; requires_approval: boolean | null; affects_stock: boolean | null; affects_accounts: boolean | null; default_narration: string | null; }'.
+packages/backend/src/routes/vouchers.ts(241,9): error TS2561: Object literal may only specify known properties, but 'voucher_type_id' does not exist in type 'DocumentSequenceWhereInput'. Did you mean to write 'voucher_type'?
+packages/backend/src/routes/vouchers.ts(242,29): error TS2339: Property 'prefix' does not exist on type '{ name: string; id: string; is_active: boolean | null; created_at: Date | null; company_id: string | null; code: string; category: string; requires_approval: boolean | null; affects_stock: boolean | null; affects_accounts: boolean | null; default_narration: string | null; }'.
+packages/backend/src/routes/vouchers.ts(250,29): error TS2339: Property 'last_number' does not exist on type '{ id: string; is_active: boolean | null; created_at: Date | null; company_id: string | null; financial_year_id: string | null; voucher_type: string; prefix: string | null; suffix: string | null; current_number: number | null; padding_length: number | null; reset_yearly: boolean | null; }'.
+packages/backend/src/routes/vouchers.ts(253,17): error TS2353: Object literal may only specify known properties, and 'last_number' does not exist in type '((Without<DocumentSequenceUpdateInput, DocumentSequenceUncheckedUpdateInput> & DocumentSequenceUncheckedUpdateInput) | (Without<...> & DocumentSequenceUpdateInput)) & object'.
+packages/backend/src/routes/vouchers.ts(260,11): error TS2561: Object literal may only specify known properties, but 'voucher_type_id' does not exist in type 'Without<DocumentSequenceCreateInput, DocumentSequenceUncheckedCreateInput> & DocumentSequenceUncheckedCreateInput & object'. Did you mean to write 'voucher_type'?
+packages/backend/src/routes/vouchers.ts(261,31): error TS2339: Property 'prefix' does not exist on type '{ name: string; id: string; is_active: boolean | null; created_at: Date | null; company_id: string | null; code: string; category: string; requires_approval: boolean | null; affects_stock: boolean | null; affects_accounts: boolean | null; default_narration: string | null; }'.
+packages/backend/src/routes/vouchers.ts(269,27): error TS2339: Property 'prefix' does not exist on type '{ name: string; id: string; is_active: boolean | null; created_at: Date | null; company_id: string | null; code: string; category: string; requires_approval: boolean | null; affects_stock: boolean | null; affects_accounts: boolean | null; default_narration: string | null; }'.
+packages/backend/src/routes/vouchers.ts(321,35): error TS2339: Property 'stockLevel' does not exist on type 'TransactionClient'.
+packages/backend/src/routes/vouchers.ts(334,33): error TS2339: Property 'stockLevel' does not exist on type 'TransactionClient'.
+packages/backend/src/routes/vouchers.ts(353,18): error TS2339: Property 'stockLevel' does not exist on type 'TransactionClient'.
+packages/backend/src/routes/vouchers.ts(364,18): error TS2339: Property 'stockMovement' does not exist on type 'TransactionClient'.
+packages/backend/src/routes/vouchers.ts(390,32): error TS2339: Property 'stockMovement' does not exist on type 'TransactionClient'.
+packages/backend/src/routes/vouchers.ts(401,35): error TS2339: Property 'stockLevel' does not exist on type 'TransactionClient'.
+packages/backend/src/routes/vouchers.ts(415,18): error TS2339: Property 'stockLevel' does not exist on type 'TransactionClient'.
+packages/backend/src/routes/vouchers.ts(426,18): error TS2339: Property 'stockMovement' does not exist on type 'TransactionClient'.
+packages/backend/src/routes/vouchers.ts(460,21): error TS2304: Cannot find name 'FastifyRequest'.
+packages/backend/src/routes/vouchers.ts(460,97): error TS2304: Cannot find name 'FastifyReply'.
+packages/backend/src/routes/vouchers.ts(491,13): error TS2561: Object literal may only specify known properties, but 'voucher_type' does not exist in type 'VoucherInclude<DefaultArgs>'. Did you mean to write 'voucher_types'?
+packages/backend/src/routes/vouchers.ts(538,21): error TS2304: Cannot find name 'FastifyRequest'.
+packages/backend/src/routes/vouchers.ts(538,72): error TS2304: Cannot find name 'FastifyReply'.
+packages/backend/src/routes/vouchers.ts(544,11): error TS2561: Object literal may only specify known properties, but 'voucher_type' does not exist in type 'VoucherInclude<DefaultArgs>'. Did you mean to write 'voucher_types'?
+packages/backend/src/routes/vouchers.ts(583,21): error TS2304: Cannot find name 'FastifyRequest'.
+packages/backend/src/routes/vouchers.ts(583,91): error TS2304: Cannot find name 'FastifyReply'.
+packages/backend/src/routes/vouchers.ts(627,40): error TS7006: Parameter 'l' implicitly has an 'any' type.
+packages/backend/src/routes/vouchers.ts(654,42): error TS2339: Property 'itemBatch' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+packages/backend/src/routes/vouchers.ts(688,13): error TS2353: Object literal may only specify known properties, and 'voucher_date' does not exist in type '((Without<VoucherCreateInput, VoucherUncheckedCreateInput> & VoucherUncheckedCreateInput) | (Without<...> & VoucherCreateInput)) & object'.
+packages/backend/src/routes/vouchers.ts(698,38): error TS7006: Parameter 'line' implicitly has an 'any' type.
+packages/backend/src/routes/vouchers.ts(714,13): error TS2561: Object literal may only specify known properties, but 'voucher_type' does not exist in type 'VoucherInclude<DefaultArgs>'. Did you mean to write 'voucher_types'?
+packages/backend/src/routes/vouchers.ts(730,94): error TS2339: Property 'nature' does not exist on type '{ name: string; id: string; is_active: boolean | null; created_at: Date | null; company_id: string | null; code: string; category: string; requires_approval: boolean | null; affects_stock: boolean | null; affects_accounts: boolean | null; default_narration: string | null; }'.
+packages/backend/src/routes/vouchers.ts(734,79): error TS2339: Property 'nature' does not exist on type '{ name: string; id: string; is_active: boolean | null; created_at: Date | null; company_id: string | null; code: string; category: string; requires_approval: boolean | null; affects_stock: boolean | null; affects_accounts: boolean | null; default_narration: string | null; }'.
+packages/backend/src/routes/vouchers.ts(763,21): error TS2304: Cannot find name 'FastifyRequest'.
+packages/backend/src/routes/vouchers.ts(763,115): error TS2304: Cannot find name 'FastifyReply'.
+packages/backend/src/routes/vouchers.ts(771,20): error TS2561: Object literal may only specify known properties, but 'voucher_type' does not exist in type 'VoucherInclude<DefaultArgs>'. Did you mean to write 'voucher_types'?
+packages/backend/src/routes/vouchers.ts(791,34): error TS2551: Property 'voucher_type' does not exist on type '{ id: string; created_at: Date | null; updated_at: Date | null; company_id: string | null; status: string | null; financial_year_id: string | null; party_id: string | null; ... 22 more ...; is_opening_entry: boolean | null; }'. Did you mean 'voucher_type_id'?
+packages/backend/src/routes/vouchers.ts(853,34): error TS7006: Parameter 'line' implicitly has an 'any' type.
+packages/backend/src/routes/vouchers.ts(873,13): error TS2561: Object literal may only specify known properties, but 'voucher_type' does not exist in type 'VoucherInclude<DefaultArgs>'. Did you mean to write 'voucher_types'?
+packages/backend/src/routes/vouchers.ts(909,21): error TS2304: Cannot find name 'FastifyRequest'.
+packages/backend/src/routes/vouchers.ts(909,72): error TS2304: Cannot find name 'FastifyReply'.
+packages/backend/src/routes/vouchers.ts(915,20): error TS2561: Object literal may only specify known properties, but 'voucher_type' does not exist in type 'VoucherInclude<DefaultArgs>'. Did you mean to write 'voucher_types'?
+packages/backend/src/routes/vouchers.ts(928,17): error TS2339: Property 'lines' does not exist on type '{ id: string; created_at: Date | null; updated_at: Date | null; company_id: string | null; status: string | null; financial_year_id: string | null; party_id: string | null; ... 22 more ...; is_opening_entry: boolean | null; }'.
+packages/backend/src/routes/vouchers.ts(928,27): error TS7006: Parameter 'l' implicitly has an 'any' type.
+packages/backend/src/routes/vouchers.ts(937,17): error TS2551: Property 'voucher_type' does not exist on type '{ id: string; created_at: Date | null; updated_at: Date | null; company_id: string | null; status: string | null; financial_year_id: string | null; party_id: string | null; ... 22 more ...; is_opening_entry: boolean | null; }'. Did you mean 'voucher_type_id'?
+packages/backend/src/routes/vouchers.ts(947,19): error TS2339: Property 'lines' does not exist on type '{ id: string; created_at: Date | null; updated_at: Date | null; company_id: string | null; status: string | null; financial_year_id: string | null; party_id: string | null; ... 22 more ...; is_opening_entry: boolean | null; }'.
+packages/backend/src/routes/vouchers.ts(947,29): error TS7006: Parameter 'l' implicitly has an 'any' type.
+packages/backend/src/routes/vouchers.ts(956,19): error TS2551: Property 'voucher_type' does not exist on type '{ id: string; created_at: Date | null; updated_at: Date | null; company_id: string | null; status: string | null; financial_year_id: string | null; party_id: string | null; ... 22 more ...; is_opening_entry: boolean | null; }'. Did you mean 'voucher_type_id'?
+packages/backend/src/routes/vouchers.ts(970,13): error TS2561: Object literal may only specify known properties, but 'voucher_type' does not exist in type 'VoucherInclude<DefaultArgs>'. Did you mean to write 'voucher_types'?
+packages/backend/src/routes/vouchers.ts(1010,21): error TS2304: Cannot find name 'FastifyRequest'.
+packages/backend/src/routes/vouchers.ts(1010,99): error TS2304: Cannot find name 'FastifyReply'.
+packages/backend/src/routes/vouchers.ts(1017,20): error TS2561: Object literal may only specify known properties, but 'voucher_type' does not exist in type 'VoucherInclude<DefaultArgs>'. Did you mean to write 'voucher_types'?
+packages/backend/src/routes/vouchers.ts(1042,13): error TS2561: Object literal may only specify known properties, but 'voucher_type' does not exist in type 'VoucherInclude<DefaultArgs>'. Did you mean to write 'voucher_types'?
+packages/backend/src/routes/vouchers.ts(1080,21): error TS2304: Cannot find name 'FastifyRequest'.
+packages/backend/src/routes/vouchers.ts(1080,72): error TS2304: Cannot find name 'FastifyReply'.
+packages/backend/src/routes/warehouses.ts(83,21): error TS2304: Cannot find name 'FastifyRequest'.
+packages/backend/src/routes/warehouses.ts(83,99): error TS2304: Cannot find name 'FastifyReply'.
+packages/backend/src/routes/warehouses.ts(139,21): error TS2304: Cannot find name 'FastifyRequest'.
+packages/backend/src/routes/warehouses.ts(139,72): error TS2304: Cannot find name 'FastifyReply'.
+packages/backend/src/routes/warehouses.ts(171,21): error TS2304: Cannot find name 'FastifyRequest'.
+packages/backend/src/routes/warehouses.ts(171,93): error TS2304: Cannot find name 'FastifyReply'.
+packages/backend/src/routes/warehouses.ts(236,21): error TS2304: Cannot find name 'FastifyRequest'.
+packages/backend/src/routes/warehouses.ts(236,117): error TS2304: Cannot find name 'FastifyReply'.
+packages/backend/src/routes/warehouses.ts(302,21): error TS2304: Cannot find name 'FastifyRequest'.
+packages/backend/src/routes/warehouses.ts(302,72): error TS2304: Cannot find name 'FastifyReply'.
+packages/backend/src/server.ts(37,7): error TS18046: 'error' is of type 'unknown'.
+packages/backend/src/server.ts(40,16): error TS18046: 'error' is of type 'unknown'.
+packages/backend/src/server.ts(41,15): error TS18046: 'error' is of type 'unknown'.
+EXIT_CODE=2

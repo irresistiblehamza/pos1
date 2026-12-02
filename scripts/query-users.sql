@@ -1,0 +1,1 @@
+SELECT email, password_hash, is_super_admin, id FROM users WHERE is_active = true;

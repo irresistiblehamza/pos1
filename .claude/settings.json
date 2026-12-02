@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx prisma7 *)",
+      "Bash(npm install *)",
+      "Bash(\"/c/Program Files/PostgreSQL/18/bin/pg_isready\" -U postgres -h localhost)",
+      "Bash",
+      "PowerShell(Stop-Process -Id 19292 -Force)",
+      "PowerShell(Stop-Process -Name node -Force)",
+      "PowerShell(Start-Process -FilePath \"npm\" -ArgumentList \"run dev\" -WorkingDirectory \"D:\\\\My disk - Rebuild\\\\Pos\\\\pos1\\\\packages\\\\backend\" -RedirectStandardOutput \"D:\\\\My disk - Rebuild\\\\Pos\\\\pos1\\\\packages\\\\backend\\\\server.log\" -RedirectStandardError \"D:\\\\My disk - Rebuild\\\\Pos\\\\pos1\\\\packages\\\\backend\\\\server.log\" -NoNewWindow)",
+      "PowerShell(Stop-Process -Name node -Force; Start-Sleep -Seconds 2; $psi = New-Object System.Diagnostics.ProcessStartInfo; $psi.FileName = 'npm'; $psi.Arguments = 'run dev'; $psi.WorkingDirectory = 'D:\\\\My disk - Rebuild\\\\Pos\\\\pos1\\\\packages\\\\backend'; $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true; $psi.UseShellExecute = $false; $p = [System.Diagnostics.Process]::Start\\($psi\\); Start-Sleep -Seconds 10; Write-Output \\(Invoke-RestMethod -Uri \"http://localhost:3000/api/health/ready\"\\) | ConvertTo-Json)",
+      "PowerShell(Stop-Process -Id \\(Get-NetTCPConnection -LocalPort 3000\\).OwningProcess -Force; Start-Sleep -Seconds 2; Start-Process -FilePath \"cmd.exe\" -ArgumentList \"/c npm run dev > D:\\\\My disk - Rebuild\\\\Pos\\\\pos1\\\\packages\\\\backend\\\\server.log 2>&1\" -WorkingDirectory \"D:\\\\My disk - Rebuild\\\\Pos\\\\pos1\\\\packages\\\\backend\" -WindowStyle Hidden; Start-Sleep -Seconds 10; Invoke-RestMethod -Uri \"http://localhost:3000/api/health/ready\" | ConvertTo-Json)",
+      "PowerShell(npm --prefix packages/backend run build)",
+      "PowerShell(node test-purchase.js)",
+      "Bash(node *)",
+      "PowerShell(node test-purchase-flow.js)",
+      "PowerShell(npm --prefix packages/backend run dev)",
+      "PowerShell(Invoke-WebRequest -Uri \"http://localhost:3000/api/health\" -Method GET -UseBasicParsing)",
+      "PowerShell(Get-Process node)",
+      "PowerShell(Get-Process -Id 32680)",
+      "PowerShell(Stop-Process -Force)",
+      "PowerShell(netstat -ano)",
+      "PowerShell(Stop-Process -Id 33912 -Force)",
+      "PowerShell(Start-Process powershell -ArgumentList \"-NoExit\", \"-Command\", \"cd 'd:\\\\My disk - Rebuild\\\\Pos\\\\pos1\\\\packages\\\\backend'; npm run dev\")",
+      "PowerShell(Invoke-WebRequest -Uri \"http://localhost:3000/health\" -Method GET -UseBasicParsing 2>&1)",
+      "PowerShell(Stop-Process -Id 30444 -Force)",
+      "PowerShell(taskkill /F /PID 36784)",
+      "PowerShell(taskkill /F /PID 2884)",
+      "PowerShell(taskkill /F /PID 38552)",
+      "PowerShell(Get-Process -Name \"node\" -ErrorAction SilentlyContinue)",
+      "PowerShell(Get-Process -Id 31948)",
+      "PowerShell(Stop-Process -Id 31948 -Force)",
+      "PowerShell(taskkill /F /PID 34024)",
+      "PowerShell(taskkill /F /PID 11316)",
+      "PowerShell(Get-Process -Id \\(Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue\\).OwningProcess | Stop-Process -Force)",
+      "PowerShell(& \"C:\\\\Program Files\\\\GitHub CLI\\\\gh.exe\" auth login)"
+    ]
+  }
+}
