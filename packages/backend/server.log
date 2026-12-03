@@ -2320,14 +2320,9 @@ Error: listen EADDRINUSE: address already in use 0.0.0.0:3000
 }
 
 Node.js v26.13.1
-thod":"POST","url":"/api/auth/login","host":"localhost:3000","remoteAddress":"127.0.0.1","remotePort":56779},"msg":"incoming request"}
-{"level":30,"time":1796232000117,"pid":41072,"hostname":"Hamza","reqId":"req-1","res":{"statusCode":200},"responseTime":1075.5801999999994,"msg":"request completed"}
-{"level":30,"time":1796232000240,"pid":41072,"hostname":"Hamza","reqId":"req-2","req":{"method":"GET","url":"/api/vouchers/57367033-b666-4a61-b960-7c8c746998fd","host":"localhost:3000","remoteAddress":"127.0.0.1","remotePort":56783},"msg":"incoming request"}
-{"level":50,"time":1796232000307,"pid":41072,"hostname":"Hamza","reqId":"req-2","req":{"method":"GET","url":"/api/vouchers/57367033-b666-4a61-b960-7c8c746998fd","host":"localhost:3000","remoteAddress":"127.0.0.1","remotePort":56783},"res":{"statusCode":500},"err":{"type":"TypeError","message":"The value of '#/properties/party' does not match schema definition.","stack":"TypeError: The value of '#/properties/party' does not match schema definition.\n    at anonymous0 (eval at build (D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\fast-json-stringify\\index.js:650:23), <anonymous>:1572:16)\n    at serialize (D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\fastify\\lib\\reply.js:1089:12)\n    at preSerializationHookEnd (D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\fastify\\lib\\reply.js:550:17)\n    at preSerializationHook (D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\fastify\\lib\\reply.js:534:5)\n    at Reply.send (D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\fastify\\lib\\reply.js:233:7)\n    at D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\fastify\\lib\\wrap-thenable.js:42:17\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)","serialization":{"url":"/api/vouchers/:id","method":"GET"}},"msg":"The value of '#/properties/party' does not match schema definition."}
-{"level":30,"time":1796232000308,"pid":41072,"hostname":"Hamza","reqId":"req-2","res":{"statusCode":500},"responseTime":68.59990000000016,"msg":"request completed"}
-10:50:09 pm [tsx] change in ./src\routes\vouchers.ts Restarting...
+2:40:51 am [tsx] change in ./..\..\node_modules\.prisma\client\index.js Rerunning...
 ◇ injected env (0) from ..\.env
-{"level":30,"time":1796232011048,"pid":34700,"hostname":"Hamza","msg":"Prisma client initialized"}
+{"level":30,"time":1796245853606,"pid":35844,"hostname":"Hamza","msg":"Prisma client initialized"}
 Voucher Create Schema: {
   "type": "object",
   "properties": {
@@ -2450,6 +2445,83 @@ Voucher Create Schema: {
   "additionalProperties": false,
   "$schema": "http://json-schema.org/draft-07/schema#"
 }
+{"level":30,"time":1796245853642,"pid":35844,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+node:net:2390
+    const ex = new UVExceptionWithHostPort(err, 'listen', address, port);
+               ^
+
+Error: listen EADDRINUSE: address already in use 0.0.0.0:3000
+    at Server.setupListenHandle [as _listen2] (node:net:2390:16)
+    at listenInCluster (node:net:2499:12)
+    at node:net:2728:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'EADDRINUSE',
+  errno: -4091,
+  syscall: 'listen',
+  address: '0.0.0.0',
+  port: 3000
+}
+
+Node.js v26.13.1
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
 {"level":30,"time":1796232011058,"pid":34700,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
 node:net:2390
     const ex = new UVExceptionWithHostPort(err, 'listen', address, port);
@@ -2468,3 +2540,133 @@ Error: listen EADDRINUSE: address already in use 0.0.0.0:3000
 }
 
 Node.js v26.13.1
+2:40:51 am [tsx] change in ./..\..\node_modules\.prisma\client\index.js Rerunning...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796245853584,"pid":24400,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3000
+{"level":30,"time":1796245853607,"pid":24400,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796245854119,"pid":24400,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3000"}
+{"level":30,"time":1796245854119,"pid":24400,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3000"}
+{"level":30,"time":1796245854119,"pid":24400,"hostname":"Hamza","msg":"Server listening at http://172.31.192.1:3000"}

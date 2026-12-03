@@ -2,6 +2,91 @@ import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { zodToJsonSchema } from 'zod-to-json-schema';
 import { Prisma } from '@prisma/client';
+import { requirePermission } from '@backend-auth-middleware';
+
+// Voucher categories that can be posted by role
+const POSTABLE_CATEGORIES: Record<string, string[]> = {
+  ADMIN: ['JOURNAL', 'PAYMENT', 'RECEIPT', 'STOCK', 'PURCHASE', 'EXPENSE'],
+  MANAGER: ['PAYMENT', 'RECEIPT', 'STOCK', 'PURCHASE'], // No EXPENSE (journal-only)
+  CASHIER: ['PAYMENT', 'RECEIPT'], // Cash operations only
+  SALESMAN: [], // Cannot post vouchers
+};
+
+// Extract role from user/company (legacy UserCompany.role_id or UserCompany.user_roles)
+function extractRole(userCompany: any): string | null {
+  if (userCompany?.roles?.role_id) {
+    return userCompany.roles.role_id;
+  }
+  if (userCompany?.user_roles && userCompany.user_roles.length > 0) {
+    // Take first non-null legacy role if available, else first multi-role
+    const legacyRole = userCompany.user_roles.find((ur: any) => ur.roles?.role_id);
+    if (legacyRole?.roles?.role_id) {
+      return legacyRole.roles.role_id;
+    }
+    const primaryRole = userCompany.user_roles[0].roles;
+    if (primaryRole?.name) {
+      // Map role name to standard POs role
+      if (primaryRole.name === 'Admin') return 'ADMIN';
+      if (primaryRole.name === 'Manager') return 'MANAGER';
+      if (primaryRole.name === 'Cashier') return 'CASHIER';
+      if (primaryRole.name === 'Salesman') return 'SALESMAN';
+    }
+  }
+  return null;
+}
+
+// Authorize voucher category based on role
+async function authorizeVoucherCategory(
+  request: FastifyRequest,
+  category: string
+): Promise<void> {
+  const user = request.user as any;
+  if (!user?.companyId) {
+    throw new Error('User company not found');
+  }
+
+  // Fetch user's active roles
+  const userCompany = await app.prisma.userCompany.findFirst({
+    where: {
+      user_id: user.id,
+      company_id: user.companyId,
+    },
+    include: {
+      roles: {
+        include: {
+          role_permissions: { include: { permissions: true } },
+        },
+      },
+      user_roles: {
+        include: {
+          roles: {
+            include: {
+              role_permissions: { include: { permissions: true } },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!userCompany) {
+    throw new Error('User company not found');
+  }
+
+  const role = extractRole(userCompany);
+  if (!role) {
+    throw new Error('No active role found');
+  }
+
+  const allowedCategories = POSTABLE_CATEGORIES[role];
+  if (
+    !allowedCategories ||
+    allowedCategories.length === 0 ||
+    !allowedCategories.includes(category)
+  ) {
+    throw new Error(`Role '${role}' is not authorized to POST '${category}' vouchers`);
+  }
+}
 
 const voucherQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
@@ -1173,7 +1258,11 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
           404: zodToJsonSchema(z.object({ error: z.string(), message: z.string() }), { target: 'jsonSchema7' }),
         },
       },
-      preHandler: [app.authenticate],
+      preHandler: [
+        app.authenticate,
+        requirePermission('voucher.post'),
+        authorizeVoucherCategory,
+      ],
     },
     async (request, reply) => {
       const user = request.user!;

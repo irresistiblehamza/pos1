@@ -1,4 +1,4 @@
-import type { FastifyInstance, FastifyRequest, FastifyReply, HookHandlerDoneFunction } from 'fastify';
+import type { FastifyRequest, FastifyReply, HookHandlerDoneFunction } from 'fastify';
 import { PrismaClient } from '@prisma/client';
 import { AuthUser } from '../types/fastify.js';
 
@@ -137,4 +137,72 @@ export async function requireSuperAdmin(
 
     done();
   });
+}
+
+/**
+ * Require specific permission hook
+ * Checks user's role in their default company for the permission code
+ */
+export function requirePermission(permissionCode: string) {
+  return async (
+    request: FastifyRequest,
+    reply: FastifyReply,
+    done: HookHandlerDoneFunction
+  ): Promise<void> => {
+    await requireAuth(request, reply, async (err) => {
+      if (err) return;
+
+      const user = request.user as AuthUser;
+      if (!user) {
+        return reply.code(401).send({ error: 'Unauthorized', message: 'Authentication required' });
+      }
+
+      // Check if user's roles have the required permission (legacy + multi-role)
+      const userCompany = await prisma.userCompany.findFirst({
+        where: {
+          user_id: user.id,
+          company_id: user.companyId,
+        },
+        include: {
+          roles: {
+            include: {
+              role_permissions: {
+                include: {
+                  permissions: true,
+                },
+              },
+            },
+          },
+          user_roles: {
+            include: {
+              roles: {
+                include: {
+                  role_permissions: {
+                    include: {
+                      permissions: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      });
+
+      // Collect permissions from both legacy single role and new multi-roles
+      const legacyPermissions = userCompany?.roles?.role_permissions?.map((rp) => rp.permissions.code) ?? [];
+      const multiRolePermissions = userCompany?.user_roles?.flatMap((ur) =>
+        ur.roles?.role_permissions?.map((rp) => rp.permissions.code) ?? []
+      ) ?? [];
+
+      const allPermissions = [...legacyPermissions, ...multiRolePermissions];
+      const hasPermission = allPermissions.includes(permissionCode);
+
+      if (!hasPermission) {
+        return reply.code(403).send({ error: 'Forbidden', message: 'Insufficient permissions' });
+      }
+
+      done();
+    });
+  };
 }
