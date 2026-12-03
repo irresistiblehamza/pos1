@@ -121,6 +121,19 @@ async function main() {
     { code: "payment.read", name: "Read Payment", module: "Payment", description: "View payments" },
     { code: "report.view", name: "View Reports", module: "Report", description: "Access reports" },
     { code: "admin.access", name: "Admin Access", module: "Admin", description: "Admin panel access" },
+    { code: "company.settings", name: "Company Settings", module: "Company", description: "Manage company settings" },
+    // Additional POS permissions for standard roles
+    { code: "purchase.create", name: "Create Purchase", module: "Purchase", description: "Create purchase vouchers" },
+    { code: "purchase.read", name: "Read Purchase", module: "Purchase", description: "View purchase vouchers" },
+    { code: "purchase.update", name: "Update Purchase", module: "Purchase", description: "Edit purchase vouchers" },
+    { code: "stock.transfer", name: "Stock Transfer", module: "Stock", description: "Transfer stock between warehouses" },
+    { code: "stock.adjustment", name: "Stock Adjustment", module: "Stock", description: "Adjust stock quantities" },
+    { code: "stock.counting", name: "Stock Counting", module: "Stock", description: "Perform stock counting" },
+    { code: "quotation.create", name: "Create Quotation", module: "Quotation", description: "Create quotations" },
+    { code: "quotation.read", name: "Read Quotation", module: "Quotation", description: "View quotations" },
+    { code: "salesorder.create", name: "Create Sales Order", module: "SalesOrder", description: "Create sales orders" },
+    { code: "salesorder.read", name: "Read Sales Order", module: "SalesOrder", description: "View sales orders" },
+    { code: "cash.register", name: "Cash Register", module: "CashRegister", description: "Operate cash register" },
   ];
 
   const createdPermissions: Record<string, string> = {};
@@ -167,7 +180,52 @@ async function main() {
       is_system: true,
     },
   });
-  console.log("✅ Roles seeded: 3");
+
+  // Standard POS Roles
+  const adminRolePOS = await prisma.role.upsert({
+    where: { company_id_name: { company_id: company.id, name: "Admin" } },
+    update: {},
+    create: {
+      company_id: company.id,
+      name: "Admin",
+      description: "Full system access - all permissions",
+      is_system: true,
+    },
+  });
+
+  const managerRole = await prisma.role.upsert({
+    where: { company_id_name: { company_id: company.id, name: "Manager" } },
+    update: {},
+    create: {
+      company_id: company.id,
+      name: "Manager",
+      description: "Purchase/Sales operations, voucher approval/posting, stock transfer/adjustment/loss, masters and reports. No user/role/company settings management",
+      is_system: true,
+    },
+  });
+
+  const cashierRole = await prisma.role.upsert({
+    where: { company_id_name: { company_id: company.id, name: "Cashier" } },
+    update: {},
+    create: {
+      company_id: company.id,
+      name: "Cashier",
+      description: "Sales billing/posting, receipts/payments, party/item viewing, own cash-register operations. No Purchase, stock adjustment, approvals, user management",
+      is_system: true,
+    },
+  });
+
+  const salesmanRole = await prisma.role.upsert({
+    where: { company_id_name: { company_id: company.id, name: "Salesman" } },
+    update: {},
+    create: {
+      company_id: company.id,
+      name: "Salesman",
+      description: "Item/stock viewing, quotations, sales orders, draft Sales creation. No posting, approval, payment collection, stock modification",
+      is_system: true,
+    },
+  });
+  console.log("✅ Roles seeded: 7");
 
   // RolePermissions - assign all permissions to admin
   for (const permId of Object.values(createdPermissions)) {
@@ -193,6 +251,73 @@ async function main() {
       create: { role_id: salesRole.id, permission_id: createdPermissions[code] },
     });
   }
+
+  // Admin (POS) - All permissions
+  for (const permId of Object.values(createdPermissions)) {
+    await prisma.rolePermission.upsert({
+      where: { role_id_permission_id: { role_id: adminRolePOS.id, permission_id: permId } },
+      update: {},
+      create: { role_id: adminRolePOS.id, permission_id: permId },
+    });
+  }
+
+  // Manager - Purchase/Sales operations, voucher approval/posting, stock transfer/adjustment/loss, masters and reports
+  // No user/role/company settings management (no admin.access)
+  const managerPermissions = [
+    "voucher.create", "voucher.read", "voucher.update", "voucher.delete", "voucher.post", "voucher.approve",
+    "purchase.create", "purchase.read", "purchase.update",
+    "party.create", "party.read", "party.update",
+    "item.create", "item.read", "item.update",
+    "payment.create", "payment.read",
+    "stock.transfer", "stock.adjustment", "stock.counting",
+    "quotation.create", "quotation.read",
+    "salesorder.create", "salesorder.read",
+    "report.view",
+  ];
+  for (const code of managerPermissions) {
+    await prisma.rolePermission.upsert({
+      where: { role_id_permission_id: { role_id: managerRole.id, permission_id: createdPermissions[code] } },
+      update: {},
+      create: { role_id: managerRole.id, permission_id: createdPermissions[code] },
+    });
+  }
+
+  // Cashier - Sales billing/posting, receipts/payments, party/item viewing, own cash-register operations
+  // No Purchase, stock adjustment, approvals, user management
+  const cashierPermissions = [
+    "voucher.create", "voucher.read", "voucher.post",
+    "party.read", "party.update",
+    "item.read",
+    "payment.create", "payment.read",
+    "salesorder.read",
+    "cash.register",
+    "report.view",
+  ];
+  for (const code of cashierPermissions) {
+    await prisma.rolePermission.upsert({
+      where: { role_id_permission_id: { role_id: cashierRole.id, permission_id: createdPermissions[code] } },
+      update: {},
+      create: { role_id: cashierRole.id, permission_id: createdPermissions[code] },
+    });
+  }
+
+  // Salesman - Item/stock viewing, quotations, sales orders, draft Sales creation
+  // No posting, approval, payment collection, stock modification
+  const salesmanPermissions = [
+    "voucher.create", "voucher.read",
+    "party.read",
+    "item.read",
+    "quotation.create", "quotation.read",
+    "salesorder.create", "salesorder.read",
+  ];
+  for (const code of salesmanPermissions) {
+    await prisma.rolePermission.upsert({
+      where: { role_id_permission_id: { role_id: salesmanRole.id, permission_id: createdPermissions[code] } },
+      update: {},
+      create: { role_id: salesmanRole.id, permission_id: createdPermissions[code] },
+    });
+  }
+
   console.log("✅ RolePermissions seeded");
 
   // UserCompanies - link admin to company with admin role
@@ -223,6 +348,7 @@ async function main() {
     { company_id: company.id, code: "EXPENSE", name: "Expense", category: "JOURNAL", is_active: true, requires_approval: false, affects_stock: false, affects_accounts: true, default_narration: null },
     { company_id: company.id, code: "PURCHASE", name: "Purchase", category: "PURCHASE", is_active: true, requires_approval: false, affects_stock: true, affects_accounts: true, default_narration: null },
     { company_id: company.id, code: "RECEIPT_NOTE", name: "Receipt Note", category: "PURCHASE", is_active: true, requires_approval: false, affects_stock: true, affects_accounts: true, default_narration: null },
+    { company_id: company.id, code: "SALES", name: "Sales", category: "SALES", is_active: true, requires_approval: false, affects_stock: true, affects_accounts: true, default_narration: null },
   ];
 
   const createdVoucherTypes: Record<string, string> = {};
@@ -247,6 +373,7 @@ async function main() {
     { company_id: company.id, financial_year_id: fy.id, voucher_type: "EXPENSE", prefix: "EV", suffix: null, current_number: 0, padding_length: 6, reset_yearly: true, is_active: true },
     { company_id: company.id, financial_year_id: fy.id, voucher_type: "PURCHASE", prefix: "PU", suffix: null, current_number: 0, padding_length: 6, reset_yearly: true, is_active: true },
     { company_id: company.id, financial_year_id: fy.id, voucher_type: "RECEIPT_NOTE", prefix: "RN", suffix: null, current_number: 0, padding_length: 6, reset_yearly: true, is_active: true },
+    { company_id: company.id, financial_year_id: fy.id, voucher_type: "SALES", prefix: "SI", suffix: null, current_number: 0, padding_length: 6, reset_yearly: true, is_active: true },
   ];
 
   const createdSeqs: Record<string, string> = {};

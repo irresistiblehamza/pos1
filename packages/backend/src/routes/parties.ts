@@ -15,6 +15,7 @@ const partyQuerySchema = z.object({
 
 const partyCreateSchema = z.object({
   company_id: z.string().uuid(),
+  group_id: z.string().uuid().optional().nullable(),
   type: z.enum(['CUSTOMER', 'SUPPLIER', 'BOTH', 'EMPLOYEE', 'OTHER']),
   name: z.string().min(1).max(255),
   alias: z.string().max(255).optional(),
@@ -24,6 +25,8 @@ const partyCreateSchema = z.object({
   website: z.string().max(255).optional(),
   gstin: z.string().max(15).optional(),
   pan: z.string().max(10).optional(),
+  aadhaar: z.string().max(12).optional(),
+  print_name: z.string().max(255).optional(),
   tax_number: z.string().max(50).optional(),
   credit_limit: z.string().regex(/^\d+(\.\d{1,4})?$/).default('0'),
   credit_days: z.coerce.number().int().nonnegative().default(0),
@@ -41,7 +44,10 @@ const partyCreateSchema = z.object({
   bank_ifsc: z.string().max(20).optional(),
   bank_branch: z.string().max(255).optional(),
   opening_balance: z.string().regex(/^-?\d+(\.\d{1,4})?$/).default('0'),
-  opening_balance_type: z.enum(['DEBIT', 'CREDIT']).default('DEBIT'),
+  opening_balance_type: z.enum(['DR', 'CR']).default('DR'),
+  previous_year_balance: z.string().regex(/^-?\d+(\.\d{1,4})?$/).default('0'),
+  previous_year_balance_type: z.enum(['DR', 'CR']).default('CR'),
+  price_category_id: z.string().uuid().optional().nullable(),
   is_active: z.boolean().default(true),
 });
 
@@ -65,6 +71,8 @@ const partyResponseSchema = z.object({
   website: z.string().nullable(),
   gstin: z.string().nullable(),
   pan: z.string().nullable(),
+  aadhaar: z.string().nullable(),
+  print_name: z.string().nullable(),
   tax_number: z.string().nullable(),
   credit_limit: z.instanceof(Prisma.Decimal),
   credit_days: z.number(),
@@ -83,6 +91,9 @@ const partyResponseSchema = z.object({
   bank_branch: z.string().nullable(),
   opening_balance: z.instanceof(Prisma.Decimal),
   opening_balance_type: z.string(),
+  previous_year_balance: z.instanceof(Prisma.Decimal),
+  previous_year_balance_type: z.string(),
+  price_category_id: z.string().uuid().nullable(),
   is_active: z.boolean(),
   created_at: z.date(),
   updated_at: z.date(),
@@ -215,12 +226,41 @@ export async function partiesRoutes(app: FastifyInstance): Promise<void> {
         return reply.code(403).send({ error: 'Forbidden', message: 'Cannot create party for another company' });
       }
 
-      // Check for duplicate GSTIN within company
+      // Check for duplicate fields within company
+      // Check duplicate name
+      const existingByName = await app.prisma.party.findFirst({
+        where: { company_id: user.companyId, name: data.name },
+      });
+      if (existingByName) {
+        return reply.code(409).send({ error: 'Conflict', message: 'Party with this name already exists' });
+      }
+
+      // Check duplicate alias
+      if (data.alias) {
+        const existingByAlias = await app.prisma.party.findFirst({
+          where: { company_id: user.companyId, alias: data.alias },
+        });
+        if (existingByAlias) {
+          return reply.code(409).send({ error: 'Conflict', message: 'Party with this alias already exists' });
+        }
+      }
+
+      // Check duplicate mobile
+      if (data.mobile) {
+        const existingByMobile = await app.prisma.party.findFirst({
+          where: { company_id: user.companyId, mobile: data.mobile },
+        });
+        if (existingByMobile) {
+          return reply.code(409).send({ error: 'Conflict', message: 'Party with this mobile number already exists' });
+        }
+      }
+
+      // Check duplicate GSTIN
       if (data.gstin) {
-        const existing = await app.prisma.party.findFirst({
+        const existingByGstin = await app.prisma.party.findFirst({
           where: { company_id: user.companyId, gstin: data.gstin },
         });
-        if (existing) {
+        if (existingByGstin) {
           return reply.code(409).send({ error: 'Conflict', message: 'Party with this GSTIN already exists' });
         }
       }
@@ -231,6 +271,7 @@ export async function partiesRoutes(app: FastifyInstance): Promise<void> {
         companies: { connect: { id: data.company_id } },
         credit_limit: new Prisma.Decimal(data.credit_limit),
         opening_balance: new Prisma.Decimal(data.opening_balance),
+        previous_year_balance: new Prisma.Decimal(data.previous_year_balance),
       };
 
       // Remove fields that are handled by relations
@@ -282,12 +323,43 @@ export async function partiesRoutes(app: FastifyInstance): Promise<void> {
         return reply.code(404).send({ error: 'Not Found', message: 'Party not found' });
       }
 
-      // Check for duplicate GSTIN if being updated
+      // Check for duplicate fields within company (excluding current party)
+      // Check duplicate name
+      if (data.name && data.name !== existing.name) {
+        const duplicateByName = await app.prisma.party.findFirst({
+          where: { company_id: user.companyId, name: data.name, NOT: { id } },
+        });
+        if (duplicateByName) {
+          return reply.code(409).send({ error: 'Conflict', message: 'Party with this name already exists' });
+        }
+      }
+
+      // Check duplicate alias
+      if (data.alias && data.alias !== existing.alias) {
+        const duplicateByAlias = await app.prisma.party.findFirst({
+          where: { company_id: user.companyId, alias: data.alias, NOT: { id } },
+        });
+        if (duplicateByAlias) {
+          return reply.code(409).send({ error: 'Conflict', message: 'Party with this alias already exists' });
+        }
+      }
+
+      // Check duplicate mobile
+      if (data.mobile && data.mobile !== existing.mobile) {
+        const duplicateByMobile = await app.prisma.party.findFirst({
+          where: { company_id: user.companyId, mobile: data.mobile, NOT: { id } },
+        });
+        if (duplicateByMobile) {
+          return reply.code(409).send({ error: 'Conflict', message: 'Party with this mobile number already exists' });
+        }
+      }
+
+      // Check duplicate GSTIN
       if (data.gstin && data.gstin !== existing.gstin) {
-        const duplicate = await app.prisma.party.findFirst({
+        const duplicateByGstin = await app.prisma.party.findFirst({
           where: { company_id: user.companyId, gstin: data.gstin, NOT: { id } },
         });
-        if (duplicate) {
+        if (duplicateByGstin) {
           return reply.code(409).send({ error: 'Conflict', message: 'Party with this GSTIN already exists' });
         }
       }

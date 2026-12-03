@@ -33,7 +33,8 @@
       "PowerShell(taskkill /F /PID 34024)",
       "PowerShell(taskkill /F /PID 11316)",
       "PowerShell(Get-Process -Id \\(Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue\\).OwningProcess | Stop-Process -Force)",
-      "PowerShell(& \"C:\\\\Program Files\\\\GitHub CLI\\\\gh.exe\" auth login)"
+      "PowerShell(& \"C:\\\\Program Files\\\\GitHub CLI\\\\gh.exe\" auth login)",
+      "Read(//tmp/**)"
     ]
   }
 }

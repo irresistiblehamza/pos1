@@ -11,6 +11,8 @@ import { warehousesRoutes } from './routes/warehouses.js';
 import { stockRoutes } from './routes/stock.js';
 import { vouchersRoutes } from './routes/vouchers.js';
 import { syncRoutes } from './routes/sync.js';
+import { usersRoutes } from './routes/users.js';
+import { companySettingsRoutes } from './routes/company-settings.js';
 
 const app = Fastify({ logger: true });
 
@@ -29,6 +31,8 @@ await app.register(async (api) => {
   await api.register(stockRoutes);
   await api.register(vouchersRoutes);
   await api.register(syncRoutes);
+  await api.register(usersRoutes);
+await api.register(companySettingsRoutes);
 }, { prefix: '/api' });
 
 // Global Error Handler

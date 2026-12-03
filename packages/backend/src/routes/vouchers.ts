@@ -2,6 +2,105 @@ import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { zodToJsonSchema } from 'zod-to-json-schema';
 import { Prisma } from '@prisma/client';
+import { requirePermission } from '../middleware/auth.js';
+
+// Voucher categories that can be posted by role
+const POSTABLE_CATEGORIES: Record<string, string[]> = {
+  ADMIN: ['JOURNAL', 'PAYMENT', 'RECEIPT', 'STOCK', 'PURCHASE', 'EXPENSE', 'SALES'],
+  MANAGER: ['PAYMENT', 'RECEIPT', 'STOCK', 'PURCHASE', 'SALES'], // Sales outflows like purchase
+  CASHIER: ['PAYMENT', 'RECEIPT', 'SALES'], // Cash operations + sales invoices
+  SALESMAN: [], // Cannot post vouchers
+};
+
+// Extract role from user/company (legacy UserCompany.role_id or UserCompany.user_roles)
+function extractRole(userCompany: any): string | null {
+  if (userCompany?.roles?.role_id) {
+    return userCompany.roles.role_id;
+  }
+  if (userCompany?.user_roles && userCompany.user_roles.length > 0) {
+    // Take first non-null legacy role if available, else first multi-role
+    const legacyRole = userCompany.user_roles.find((ur: any) => ur.roles?.role_id);
+    if (legacyRole?.roles?.role_id) {
+      return legacyRole.roles.role_id;
+    }
+    const primaryRole = userCompany.user_roles[0].roles;
+    if (primaryRole?.name) {
+      // Map role name to standard POs role
+      if (primaryRole.name === 'Admin') return 'ADMIN';
+      if (primaryRole.name === 'Manager') return 'MANAGER';
+      if (primaryRole.name === 'Cashier') return 'CASHIER';
+      if (primaryRole.name === 'Salesman') return 'SALESMAN';
+    }
+  }
+  return null;
+}
+
+// Authorize voucher category based on role - Promise-based for Fastify v5
+async function authorizeVoucherCategory(
+  request: FastifyRequest,
+  reply: FastifyReply
+): Promise<void> {
+  const user = request.user as { id: string; companyId: string };
+  if (!user?.companyId) {
+    throw new Error('User company not found');
+  }
+
+  const { id } = request.params as { id: string };
+
+  // Fetch voucher to get its category
+  const voucher = await request.server.prisma.voucher.findFirst({
+    where: { id, company_id: user.companyId },
+    include: { voucher_types: true },
+  });
+
+  if (!voucher || !voucher.voucher_types) {
+    throw new Error('Voucher not found');
+  }
+
+  const category = voucher.voucher_types.category;
+
+  // Fetch user's active roles
+  const userCompany = await request.server.prisma.userCompany.findFirst({
+    where: {
+      user_id: user.id,
+      company_id: user.companyId,
+    },
+    include: {
+      roles: {
+        include: {
+          role_permissions: { include: { permissions: true } },
+        },
+      },
+      user_roles: {
+        include: {
+          roles: {
+            include: {
+              role_permissions: { include: { permissions: true } },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!userCompany) {
+    throw new Error('User company not found');
+  }
+
+  const role = extractRole(userCompany);
+  if (!role) {
+    throw new Error('No active role found');
+  }
+
+  const allowedCategories = POSTABLE_CATEGORIES[role];
+  if (
+    !allowedCategories ||
+    allowedCategories.length === 0 ||
+    !allowedCategories.includes(category)
+  ) {
+    throw new Error(`Role '${role}' is not authorized to POST '${category}' vouchers`);
+  }
+}
 
 const voucherQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
@@ -208,10 +307,18 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
     voucherTypeCategory: string,
     voucherTypeNature: string = ''
   ): Promise<{ valid: boolean; error?: string }> {
-    // Only validate for stock-related voucher types (category = 'STOCK' or 'PURCHASE')
-    if (!['STOCK', 'PURCHASE'].includes(voucherTypeCategory)) {
+    // Only validate for stock-related voucher types (category = 'STOCK', 'PURCHASE', or 'SALES')
+    if (!['STOCK', 'PURCHASE', 'SALES'].includes(voucherTypeCategory)) {
       return { valid: true };
     }
+
+    // Check company settings for allow_negative_stock
+    const companySettings = await tx.companySettings.findUnique({
+      where: { company_id: companyId },
+      select: { allow_negative_stock: true },
+    });
+
+    const allowNegativeStock = companySettings?.allow_negative_stock ?? false;
 
     for (const line of lines) {
       if (line.item_id && line.warehouse_id && line.quantity) {
@@ -228,6 +335,9 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
         });
 
         if (!stockBalance) {
+          if (allowNegativeStock) {
+            continue; // Allow negative stock, continue to next line
+          }
           return { valid: false, error: `No stock found for item ${line.item_id} in warehouse ${line.warehouse_id}` };
         }
 
@@ -238,6 +348,9 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
         if (['SALES', 'DELIVERY_NOTE'].includes(voucherTypeNature) && qty.greaterThan(0)) {
           // Positive quantity means outgoing - check available
           if (availableQty.lessThan(qty)) {
+            if (allowNegativeStock) {
+              continue; // Allow negative stock, continue to next line
+            }
             return {
               valid: false,
               error: `Insufficient stock for item ${line.item_id}. Available: ${availableQty.toString()}, Required: ${qty.toString()}`
@@ -258,10 +371,18 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
     voucherTypeCategory: string,
     voucherTypeNature: string = ''
   ): Promise<{ valid: boolean; error?: string }> {
-    // Only validate for stock-related voucher types (category = 'STOCK' or 'PURCHASE')
-    if (!['STOCK', 'PURCHASE'].includes(voucherTypeCategory)) {
+    // Only validate for stock-related voucher types (category = 'STOCK', 'PURCHASE', or 'SALES')
+    if (!['STOCK', 'PURCHASE', 'SALES'].includes(voucherTypeCategory)) {
       return { valid: true };
     }
+
+    // Check company settings for allow_negative_stock
+    const companySettings = await tx.companySettings.findUnique({
+      where: { company_id: companyId },
+      select: { allow_negative_stock: true },
+    });
+
+    const allowNegativeStock = companySettings?.allow_negative_stock ?? false;
 
     for (const line of lines) {
       if (line.item_id && line.warehouse_id && line.quantity) {
@@ -278,6 +399,9 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
         });
 
         if (!stockBalance) {
+          if (allowNegativeStock) {
+            continue; // Allow negative stock, continue to next line
+          }
           return { valid: false, error: `No stock found for item ${line.item_id} in warehouse ${line.warehouse_id}` };
         }
 
@@ -285,6 +409,9 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
 
         if (['SALES', 'DELIVERY_NOTE'].includes(voucherTypeNature) && qty.greaterThan(0)) {
           if (availableQty.lessThan(qty)) {
+            if (allowNegativeStock) {
+              continue; // Allow negative stock, continue to next line
+            }
             return {
               valid: false,
               error: `Insufficient stock for item ${line.item_id}. Available: ${availableQty.toString()}, Required: ${qty.toString()}`
@@ -492,8 +619,8 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
     voucherId: string,
     userId: string
   ) {
-    // Only process stock for STOCK or PURCHASE category vouchers
-    if (!['STOCK', 'PURCHASE'].includes(voucherTypeCategory)) {
+    // Only process stock for STOCK, PURCHASE, or SALES category vouchers
+    if (!['STOCK', 'PURCHASE', 'SALES'].includes(voucherTypeCategory)) {
       return;
     }
 
@@ -1173,7 +1300,11 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
           404: zodToJsonSchema(z.object({ error: z.string(), message: z.string() }), { target: 'jsonSchema7' }),
         },
       },
-      preHandler: [app.authenticate],
+      preHandler: [
+        app.authenticate,
+        requirePermission('voucher.post'),
+        authorizeVoucherCategory,
+      ],
     },
     async (request, reply) => {
       const user = request.user!;
