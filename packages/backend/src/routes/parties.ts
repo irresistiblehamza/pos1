@@ -15,17 +15,17 @@ const partyQuerySchema = z.object({
 
 const partyCreateSchema = z.object({
   company_id: z.string().uuid(),
-  group_id: z.string().uuid().optional().nullable(),
+  group_id: z.string().uuid(),
   type: z.enum(['CUSTOMER', 'SUPPLIER', 'BOTH', 'EMPLOYEE', 'OTHER']),
   name: z.string().min(1).max(255),
-  alias: z.string().max(255).optional(),
+  alias: z.string().min(1).max(255),
   email: z.string().email().optional(),
   phone: z.string().max(50).optional(),
-  mobile: z.string().max(50).optional(),
+  mobile: z.string().regex(/^\d{10}$/).optional(),
   website: z.string().max(255).optional(),
-  gstin: z.string().max(15).optional(),
+  gstin: z.string().regex(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/i).optional(),
   pan: z.string().max(10).optional(),
-  aadhaar: z.string().max(12).optional(),
+  aadhaar: z.string().regex(/^\d{12}$/).optional(),
   print_name: z.string().max(255).optional(),
   tax_number: z.string().max(50).optional(),
   credit_limit: z.string().regex(/^\d+(\.\d{1,4})?$/).default('0'),
@@ -94,6 +94,8 @@ const partyResponseSchema = z.object({
   previous_year_balance: z.instanceof(Prisma.Decimal),
   previous_year_balance_type: z.string(),
   price_category_id: z.string().uuid().nullable(),
+  price_category_code: z.string().nullable(),
+  price_category_name: z.string().nullable(),
   is_active: z.boolean(),
   created_at: z.date(),
   updated_at: z.date(),
@@ -149,6 +151,11 @@ export async function partiesRoutes(app: FastifyInstance): Promise<void> {
       const [parties, total] = await Promise.all([
         app.prisma.party.findMany({
           where,
+          include: {
+            price_category: {
+              select: { id: true, category_code: true, name: true },
+            },
+          },
           orderBy: { [sort_by]: sort_order },
           skip: (page - 1) * limit,
           take: limit,
@@ -156,8 +163,15 @@ export async function partiesRoutes(app: FastifyInstance): Promise<void> {
         app.prisma.party.count({ where }),
       ]);
 
+      // Transform to include category_code and category_name in response
+      const partiesWithCategory = parties.map(party => ({
+        ...party,
+        price_category_code: party.price_category?.category_code ?? null,
+        price_category_name: party.price_category?.name ?? null,
+      }));
+
       return {
-        data: parties,
+        data: partiesWithCategory,
         pagination: {
           page,
           limit,
@@ -190,13 +204,22 @@ export async function partiesRoutes(app: FastifyInstance): Promise<void> {
 
       const party = await app.prisma.party.findFirst({
         where: { id: params.id, company_id: user.companyId },
+        include: {
+          price_category: {
+            select: { id: true, category_code: true, name: true },
+          },
+        },
       });
 
       if (!party) {
         return reply.code(404).send({ error: 'Not Found', message: 'Party not found' });
       }
 
-      return party;
+      return {
+        ...party,
+        price_category_code: party.price_category?.category_code ?? null,
+        price_category_name: party.price_category?.name ?? null,
+      };
     }
   );
 
@@ -226,6 +249,37 @@ export async function partiesRoutes(app: FastifyInstance): Promise<void> {
         return reply.code(403).send({ error: 'Forbidden', message: 'Cannot create party for another company' });
       }
 
+      // Validate group_id belongs to user's company
+      const group = await app.prisma.partyGroup.findFirst({
+        where: { id: data.group_id, company_id: user.companyId },
+      });
+      if (!group) {
+        return reply.code(400).send({ error: 'Bad Request', message: 'Party group not found or does not belong to your company' });
+      }
+
+      // Default price_category_id to category A if omitted
+      let priceCategoryId = data.price_category_id;
+      if (!priceCategoryId) {
+        const categoryA = await app.prisma.itemPriceList.findFirst({
+          where: { company_id: user.companyId, category_code: 'A' },
+        });
+        if (!categoryA) {
+          return reply.code(400).send({ error: 'Bad Request', message: 'Default price category A not found for this company' });
+        }
+        priceCategoryId = categoryA.id;
+      } else {
+        // Validate that provided price_category_id belongs to user's company
+        const priceCategory = await app.prisma.itemPriceList.findFirst({
+          where: { id: priceCategoryId, company_id: user.companyId },
+        });
+        if (!priceCategory) {
+          return reply.code(400).send({ error: 'Bad Request', message: 'Price category not found or does not belong to your company' });
+        }
+      }
+
+      // Default print_name to name when missing or blank
+      const printName = data.print_name && data.print_name.trim() !== '' ? data.print_name : data.name;
+
       // Check for duplicate fields within company
       // Check duplicate name
       const existingByName = await app.prisma.party.findFirst({
@@ -236,13 +290,11 @@ export async function partiesRoutes(app: FastifyInstance): Promise<void> {
       }
 
       // Check duplicate alias
-      if (data.alias) {
-        const existingByAlias = await app.prisma.party.findFirst({
-          where: { company_id: user.companyId, alias: data.alias },
-        });
-        if (existingByAlias) {
-          return reply.code(409).send({ error: 'Conflict', message: 'Party with this alias already exists' });
-        }
+      const existingByAlias = await app.prisma.party.findFirst({
+        where: { company_id: user.companyId, alias: printName }, // alias is now required
+      });
+      if (existingByAlias) {
+        return reply.code(409).send({ error: 'Conflict', message: 'Party with this alias already exists' });
       }
 
       // Check duplicate mobile
@@ -268,6 +320,8 @@ export async function partiesRoutes(app: FastifyInstance): Promise<void> {
       // Convert string decimals to Prisma.Decimal
       const createData: Prisma.PartyCreateInput = {
         ...data,
+        print_name: printName,
+        price_category: { connect: { id: priceCategoryId } },
         companies: { connect: { id: data.company_id } },
         credit_limit: new Prisma.Decimal(data.credit_limit),
         opening_balance: new Prisma.Decimal(data.opening_balance),
@@ -276,10 +330,22 @@ export async function partiesRoutes(app: FastifyInstance): Promise<void> {
 
       // Remove fields that are handled by relations
       delete (createData as any).company_id;
+      delete (createData as any).price_category_id;
 
       try {
-        const party = await app.prisma.party.create({ data: createData });
-        return reply.code(201).send(party);
+        const party = await app.prisma.party.create({
+          data: createData,
+          include: {
+            price_category: {
+              select: { id: true, category_code: true, name: true },
+            },
+          },
+        });
+        return reply.code(201).send({
+          ...party,
+          price_category_code: party.price_category?.category_code ?? null,
+          price_category_name: party.price_category?.name ?? null,
+        });
       } catch (err) {
         if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
           return reply.code(409).send({ error: 'Conflict', message: 'Party with this GSTIN already exists' });
@@ -323,6 +389,40 @@ export async function partiesRoutes(app: FastifyInstance): Promise<void> {
         return reply.code(404).send({ error: 'Not Found', message: 'Party not found' });
       }
 
+      // Validate group_id ownership if provided
+      if (data.group_id !== undefined) {
+        if (data.group_id) {
+          const group = await app.prisma.partyGroup.findFirst({
+            where: { id: data.group_id, company_id: user.companyId },
+          });
+          if (!group) {
+            return reply.code(400).send({ error: 'Bad Request', message: 'Party group not found or does not belong to your company' });
+          }
+        }
+        // If group_id is explicitly set to null, allow it (removes group assignment)
+      }
+
+      // Validate price_category_id ownership if provided
+      if (data.price_category_id !== undefined) {
+        if (data.price_category_id) {
+          const priceCategory = await app.prisma.itemPriceList.findFirst({
+            where: { id: data.price_category_id, company_id: user.companyId },
+          });
+          if (!priceCategory) {
+            return reply.code(400).send({ error: 'Bad Request', message: 'Price category not found or does not belong to your company' });
+          }
+        }
+        // If price_category_id is explicitly set to null, allow it (removes category assignment)
+      }
+
+      // Handle print_name: if explicitly blank, default to updated name; if omitted, preserve existing
+      let printNameValue: string | undefined;
+      if ('print_name' in data) {
+        // print_name was explicitly provided (could be empty string)
+        printNameValue = data.print_name && data.print_name.trim() !== '' ? data.print_name : (data.name || existing.name);
+      }
+      // If print_name not in data, it's omitted - preserve existing (don't set in updateData)
+
       // Check for duplicate fields within company (excluding current party)
       // Check duplicate name
       if (data.name && data.name !== existing.name) {
@@ -335,9 +435,10 @@ export async function partiesRoutes(app: FastifyInstance): Promise<void> {
       }
 
       // Check duplicate alias
-      if (data.alias && data.alias !== existing.alias) {
+      const aliasToCheck = printNameValue !== undefined ? printNameValue : (data.alias || existing.alias);
+      if (aliasToCheck && aliasToCheck !== existing.alias) {
         const duplicateByAlias = await app.prisma.party.findFirst({
-          where: { company_id: user.companyId, alias: data.alias, NOT: { id } },
+          where: { company_id: user.companyId, alias: aliasToCheck, NOT: { id } },
         });
         if (duplicateByAlias) {
           return reply.code(409).send({ error: 'Conflict', message: 'Party with this alias already exists' });
@@ -368,6 +469,7 @@ export async function partiesRoutes(app: FastifyInstance): Promise<void> {
       const updateData: Prisma.PartyUpdateInput = { ...data };
       if (data.credit_limit) updateData.credit_limit = new Prisma.Decimal(data.credit_limit);
       if (data.opening_balance) updateData.opening_balance = new Prisma.Decimal(data.opening_balance);
+      if (printNameValue !== undefined) updateData.print_name = printNameValue;
 
       // Remove relation fields from direct update
       delete (updateData as any).company_id;
@@ -376,8 +478,17 @@ export async function partiesRoutes(app: FastifyInstance): Promise<void> {
         const party = await app.prisma.party.update({
           where: { id },
           data: updateData,
+          include: {
+            price_category: {
+              select: { id: true, category_code: true, name: true },
+            },
+          },
         });
-        return party;
+        return {
+          ...party,
+          price_category_code: party.price_category?.category_code ?? null,
+          price_category_name: party.price_category?.name ?? null,
+        };
       } catch (err) {
         if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
           return reply.code(409).send({ error: 'Conflict', message: 'Party with this GSTIN already exists' });

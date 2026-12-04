@@ -34,7 +34,10 @@
       "PowerShell(taskkill /F /PID 11316)",
       "PowerShell(Get-Process -Id \\(Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue\\).OwningProcess | Stop-Process -Force)",
       "PowerShell(& \"C:\\\\Program Files\\\\GitHub CLI\\\\gh.exe\" auth login)",
-      "Read(//tmp/**)"
+      "Read(//tmp/**)",
+      "PowerShell(npx prisma validate)",
+      "PowerShell(psql -d pos_schema_test_20261129 -c \"\\\\d stock_adjustment_lines\")",
+      "PowerShell(psql -d pos_schema_test_20261129 -c \"SELECT name, category_code FROM item_price_lists;\")"
     ]
   }
 }

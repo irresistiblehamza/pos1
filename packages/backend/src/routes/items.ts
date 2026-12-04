@@ -13,6 +13,15 @@ const itemQuerySchema = z.object({
   sort_order: z.enum(['asc', 'desc']).default('asc'),
 });
 
+const PRICE_CATEGORIES = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+const priceCategoryFields = Object.fromEntries(
+  PRICE_CATEGORIES.map((letter) => [
+    `price_${letter.toLowerCase()}`,
+    z.string().regex(/^\d+(\.\d{1,4})?$/).optional().nullable(),
+  ])
+) as Record<string, z.ZodTypeAny>;
+
 const itemCreateSchema = z.object({
   company_id: z.string().uuid(),
   group_id: z.string().uuid().optional(),
@@ -36,6 +45,7 @@ const itemCreateSchema = z.object({
   opening_rate: z.string().regex(/^\d+(\.\d{1,4})?$/).default('0'),
   opening_warehouse_id: z.string().uuid().optional(),
   is_active: z.boolean().default(true),
+  ...priceCategoryFields,
 });
 
 const itemUpdateSchema = itemCreateSchema.partial().omit({ company_id: true });
@@ -69,6 +79,12 @@ const itemResponseSchema = z.object({
   opening_rate: z.instanceof(Prisma.Decimal),
   opening_warehouse_id: z.string().uuid().nullable(),
   is_active: z.boolean(),
+  ...Object.fromEntries(
+    PRICE_CATEGORIES.map((letter) => [
+      `price_${letter.toLowerCase()}`,
+      z.instanceof(Prisma.Decimal).nullable(),
+    ])
+  ),
   created_at: z.date(),
   updated_at: z.date(),
 });
@@ -123,12 +139,34 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
           orderBy: { [sort_by]: sort_order },
           skip: (page - 1) * limit,
           take: limit,
+          include: {
+            item_prices: { include: { item_price_lists: true } },
+          },
         }),
         app.prisma.item.count({ where }),
       ]);
 
+      const priceLists = await app.prisma.itemPriceList.findMany({
+        where: { company_id: user.companyId },
+      });
+      const priceByCategory = Object.fromEntries(
+        priceLists.map((pl) => [pl.category_code, pl.id])
+      );
+      const now = new Date();
+
       return {
-        data: items,
+        data: items.map((item) => {
+          const prices: Record<string, Prisma.Decimal | null> = {};
+          for (const letter of PRICE_CATEGORIES) {
+            const catId = priceByCategory[letter];
+            const entries = item.item_prices.filter((p) => p.price_list_id === catId);
+            const applicable = entries
+              .filter((p) => !p.effective_from || p.effective_from <= now)
+              .sort((a, b) => b.effective_from.getTime() - a.effective_from.getTime())[0];
+            prices[`price_${letter.toLowerCase()}`] = applicable ? applicable.rate : null;
+          }
+          return { ...item, ...prices };
+        }),
         pagination: {
           page,
           limit,
@@ -161,13 +199,32 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
 
       const item = await app.prisma.item.findFirst({
         where: { id: params.id, company_id: user.companyId },
+        include: { item_prices: { include: { item_price_lists: true } } },
       });
 
       if (!item) {
         return reply.code(404).send({ error: 'Not Found', message: 'Item not found' });
       }
 
-      return reply.code(200).send(item);
+      const priceLists = await app.prisma.itemPriceList.findMany({
+        where: { company_id: user.companyId },
+      });
+      const priceByCategory = Object.fromEntries(
+        priceLists.map((pl) => [pl.category_code, pl.id])
+      );
+      const now = new Date();
+
+      const prices: Record<string, Prisma.Decimal | null> = {};
+      for (const letter of PRICE_CATEGORIES) {
+        const catId = priceByCategory[letter];
+        const entries = item.item_prices.filter((p) => p.price_list_id === catId);
+        const applicable = entries
+          .filter((p) => !p.effective_from || p.effective_from <= now)
+          .sort((a, b) => b.effective_from.getTime() - a.effective_from.getTime())[0];
+        prices[`price_${letter.toLowerCase()}`] = applicable ? applicable.rate : null;
+      }
+
+      return reply.code(200).send({ ...item, ...prices });
     }
   );
 
@@ -234,9 +291,67 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
       delete (createData as any).brand_id;
       delete (createData as any).opening_warehouse_id;
 
+      // Remove price category fields from item create data
+      for (const letter of PRICE_CATEGORIES) {
+        delete (createData as any)[`price_${letter.toLowerCase()}`];
+      }
+
+      // Build price category writes
+      const priceWrites: { price_list_id: string; rate: Prisma.Decimal }[] = [];
+      const dataAny = data as any;
+      for (const letter of PRICE_CATEGORIES) {
+        const rateVal = dataAny[`price_${letter.toLowerCase()}`];
+        if (rateVal === undefined) continue;
+        const priceList = await app.prisma.itemPriceList.findUnique({
+          where: { company_id_category_code: { company_id: data.company_id, category_code: letter } },
+        });
+        if (!priceList) {
+          return reply.code(400).send({ error: 'Bad Request', message: `Price list for category ${letter} does not exist` });
+        }
+        if (rateVal !== null) {
+          priceWrites.push({
+            price_list_id: priceList.id,
+            rate: new Prisma.Decimal(rateVal),
+          });
+        }
+      }
+
       try {
-        const item = await app.prisma.item.create({ data: createData });
-        return reply.code(201).send(item);
+        const item = await app.prisma.$transaction(async (prisma) => {
+          const created = await prisma.item.create({ data: createData });
+          for (const w of priceWrites) {
+            await prisma.itemPrice.upsert({
+              where: { price_list_id_item_id_effective_from: { price_list_id: w.price_list_id, item_id: created.id, effective_from: new Date() } },
+              update: { rate: w.rate },
+              create: { company_id: data.company_id, price_list_id: w.price_list_id, item_id: created.id, rate: w.rate, effective_from: new Date() },
+            });
+          }
+          return prisma.item.findUniqueOrThrow({
+            where: { id: created.id },
+            include: { item_prices: { include: { item_price_lists: true } } },
+          });
+        });
+
+        const priceLists = await app.prisma.itemPriceList.findMany({
+          where: { company_id: data.company_id },
+        });
+        const priceByCategory = Object.fromEntries(
+          priceLists.map((pl) => [pl.category_code, pl.id])
+        );
+
+        const prices: Record<string, Prisma.Decimal | null> = {};
+        for (const letter of PRICE_CATEGORIES) {
+          const catId = priceByCategory[letter];
+          const entries = item.item_prices.filter((p) => p.price_list_id === catId);
+          // Deterministic applicable rate selection: latest effective_from <= now (or newest start_date)
+          const now = new Date();
+          const applicable = entries
+            .filter((p) => !p.effective_from || p.effective_from <= now)
+            .sort((a, b) => b.effective_from.getTime() - a.effective_from.getTime())[0];
+          prices[`price_${letter.toLowerCase()}`] = applicable ? applicable.rate : null;
+        }
+
+        return reply.code(201).send({ ...item, ...prices });
       } catch (err) {
         if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
           return reply.code(409).send({ error: 'Conflict', message: 'Item code already exists' });
@@ -316,10 +431,48 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
       delete (updateData as any).opening_warehouse_id;
       delete (updateData as any).company_id;
 
+      // Remove price category fields from item update data
+      for (const letter of PRICE_CATEGORIES) {
+        delete (updateData as any)[`price_${letter.toLowerCase()}`];
+      }
+
+      // Build price category writes
+      const priceWrites: { price_list_id: string; rate: Prisma.Decimal | null; clear: boolean }[] = [];
+      const dataAny = data as any;
+      for (const letter of PRICE_CATEGORIES) {
+        const rateVal = dataAny[`price_${letter.toLowerCase()}`];
+        const priceList = await app.prisma.itemPriceList.findUnique({
+          where: { company_id_category_code: { company_id: user.companyId, category_code: letter } },
+        });
+        if (!priceList) continue;
+        priceWrites.push({
+          price_list_id: priceList.id,
+          rate: rateVal === undefined || rateVal === null ? null : new Prisma.Decimal(rateVal),
+          clear: rateVal === null,
+        });
+      }
+
       try {
-        const item = await app.prisma.item.update({
-          where: { id },
-          data: updateData,
+        const item = await app.prisma.$transaction(async (prisma) => {
+          const updated = await prisma.item.update({
+            where: { id },
+            data: updateData,
+          });
+          for (const w of priceWrites) {
+            if (w.clear) {
+              await prisma.itemPrice.deleteMany({
+                where: { price_list_id: w.price_list_id, item_id: id },
+              });
+            } else if (w.rate !== null) {
+              await prisma.itemPrice.upsert({
+                where: { price_list_id_item_id_effective_from: { price_list_id: w.price_list_id, item_id: id, effective_from: new Date() } },
+                update: { rate: w.rate },
+                create: { company_id: user.companyId, price_list_id: w.price_list_id, item_id: id, rate: w.rate, effective_from: new Date() },
+              });
+            }
+            // rate === null && !clear: omitted → preserve existing value
+          }
+          return updated;
         });
         return reply.code(200).send(item);
       } catch (err) {

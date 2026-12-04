@@ -1,0 +1,5934 @@
+
+> @pos/backend@1.0.0 dev
+> tsx watch src/server.ts
+
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796306350802,"pid":35976,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796306350809,"pid":35976,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796306350982,"pid":35976,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796306350982,"pid":35976,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+{"level":30,"time":1796306352825,"pid":35976,"hostname":"Hamza","reqId":"req-1","req":{"method":"POST","url":"/api/auth/login","host":"localhost:3001","remoteAddress":"127.0.0.1","remotePort":57893},"msg":"incoming request"}
+{"level":30,"time":1796306353130,"pid":35976,"hostname":"Hamza","reqId":"req-1","res":{"statusCode":401},"responseTime":304.7153000000003,"msg":"request completed"}
+{"level":30,"time":1796306366110,"pid":35976,"hostname":"Hamza","reqId":"req-2","req":{"method":"POST","url":"/api/auth/login","host":"localhost:3001","remoteAddress":"127.0.0.1","remotePort":57901},"msg":"incoming request"}
+{"level":30,"time":1796306366384,"pid":35976,"hostname":"Hamza","reqId":"req-2","res":{"statusCode":200},"responseTime":273.2505000000001,"msg":"request completed"}
+{"level":30,"time":1796306374576,"pid":35976,"hostname":"Hamza","reqId":"req-3","req":{"method":"POST","url":"/api/parties","host":"localhost:3001","remoteAddress":"127.0.0.1","remotePort":57907},"msg":"incoming request"}
+{"level":30,"time":1796306374578,"pid":35976,"hostname":"Hamza","reqId":"req-3","res":{"statusCode":401},"responseTime":1.8009000000020023,"msg":"request completed"}
+{"level":30,"time":1796306387605,"pid":35976,"hostname":"Hamza","reqId":"req-4","req":{"method":"POST","url":"/api/parties","host":"localhost:3001","remoteAddress":"127.0.0.1","remotePort":57913},"msg":"incoming request"}
+prisma:error 
+Invalid `app.prisma.party.create()` invocation in
+D:\My disk - Rebuild\Pos\pos1\packages\backend\src\routes\parties.ts:280:46
+
+  277 delete (createData as any).company_id;
+  278 
+  279 try {
+→ 280   const party = await app.prisma.party.create({
+          data: {
+            type: "CUSTOMER",
+            name: "Test Customer",
+            alias: "TCUST",
+            mobile: "9876543210",
+            gstin: "27AAAAA0000A1Z5",
+            credit_limit: new Prisma.Decimal("0"),
+            credit_days: 0,
+            country_code: "IN",
+            opening_balance: new Prisma.Decimal("0"),
+            opening_balance_type: "DR",
+            previous_year_balance: "0",
+            ~~~~~~~~~~~~~~~~~~~~~
+            previous_year_balance_type: "CR",
+            is_active: true,
+            companies: {
+              connect: {
+                id: "f39dc5e9-c9b3-4a96-805e-4a0557d5e881"
+              }
+            },
+        ?   id?: String,
+        ?   pan?: String | Null,
+        ?   address?: String | Null,
+        ?   city?: String | Null,
+        ?   state?: String | Null,
+        ?   pincode?: String | Null,
+        ?   phone?: String | Null,
+        ?   email?: String | Null,
+        ?   contact_person?: String | Null,
+        ?   price_category_id?: String | Null,
+        ?   created_at?: DateTime | Null,
+        ?   updated_at?: DateTime | Null,
+        ?   expense_vouchers?: ExpenseVoucherCreateNestedManyWithoutPartiesInput,
+        ?   party_groups?: PartyGroupCreateNestedOneWithoutPartiesInput,
+        ?   party_addresses?: PartyAddressCreateNestedManyWithoutPartiesInput,
+        ?   party_contacts?: PartyContactCreateNestedManyWithoutPartiesInput,
+        ?   payments?: PaymentCreateNestedManyWithoutPartiesInput,
+        ?   receipts?: ReceiptCreateNestedManyWithoutPartiesInput,
+        ?   vouchers?: VoucherCreateNestedManyWithoutPartiesInput
+          }
+        })
+
+Unknown argument `previous_year_balance`. Available options are marked with ?.
+{"level":50,"time":1796306387713,"pid":35976,"hostname":"Hamza","reqId":"req-4","req":{"method":"POST","url":"/api/parties","host":"localhost:3001","remoteAddress":"127.0.0.1","remotePort":57913},"res":{"statusCode":500},"err":{"type":"PrismaClientValidationError","message":"\nInvalid `app.prisma.party.create()` invocation in\nD:\\My disk - Rebuild\\Pos\\pos1\\packages\\backend\\src\\routes\\parties.ts:280:46\n\n  277 delete (createData as any).company_id;\n  278 \n  279 try {\n→ 280   const party = await app.prisma.party.create({\n          data: {\n            type: \"CUSTOMER\",\n            name: \"Test Customer\",\n            alias: \"TCUST\",\n            mobile: \"9876543210\",\n            gstin: \"27AAAAA0000A1Z5\",\n            credit_limit: new Prisma.Decimal(\"0\"),\n            credit_days: 0,\n            country_code: \"IN\",\n            opening_balance: new Prisma.Decimal(\"0\"),\n            opening_balance_type: \"DR\",\n            previous_year_balance: \"0\",\n            ~~~~~~~~~~~~~~~~~~~~~\n            previous_year_balance_type: \"CR\",\n            is_active: true,\n            companies: {\n              connect: {\n                id: \"f39dc5e9-c9b3-4a96-805e-4a0557d5e881\"\n              }\n            },\n        ?   id?: String,\n        ?   pan?: String | Null,\n        ?   address?: String | Null,\n        ?   city?: String | Null,\n        ?   state?: String | Null,\n        ?   pincode?: String | Null,\n        ?   phone?: String | Null,\n        ?   email?: String | Null,\n        ?   contact_person?: String | Null,\n        ?   price_category_id?: String | Null,\n        ?   created_at?: DateTime | Null,\n        ?   updated_at?: DateTime | Null,\n        ?   expense_vouchers?: ExpenseVoucherCreateNestedManyWithoutPartiesInput,\n        ?   party_groups?: PartyGroupCreateNestedOneWithoutPartiesInput,\n        ?   party_addresses?: PartyAddressCreateNestedManyWithoutPartiesInput,\n        ?   party_contacts?: PartyContactCreateNestedManyWithoutPartiesInput,\n        ?   payments?: PaymentCreateNestedManyWithoutPartiesInput,\n        ?   receipts?: ReceiptCreateNestedManyWithoutPartiesInput,\n        ?   vouchers?: VoucherCreateNestedManyWithoutPartiesInput\n          }\n        })\n\nUnknown argument `previous_year_balance`. Available options are marked with ?.","stack":"PrismaClientValidationError: \nInvalid `app.prisma.party.create()` invocation in\nD:\\My disk - Rebuild\\Pos\\pos1\\packages\\backend\\src\\routes\\parties.ts:280:46\n\n  277 delete (createData as any).company_id;\n  278 \n  279 try {\n→ 280   const party = await app.prisma.party.create({\n          data: {\n            type: \"CUSTOMER\",\n            name: \"Test Customer\",\n            alias: \"TCUST\",\n            mobile: \"9876543210\",\n            gstin: \"27AAAAA0000A1Z5\",\n            credit_limit: new Prisma.Decimal(\"0\"),\n            credit_days: 0,\n            country_code: \"IN\",\n            opening_balance: new Prisma.Decimal(\"0\"),\n            opening_balance_type: \"DR\",\n            previous_year_balance: \"0\",\n            ~~~~~~~~~~~~~~~~~~~~~\n            previous_year_balance_type: \"CR\",\n            is_active: true,\n            companies: {\n              connect: {\n                id: \"f39dc5e9-c9b3-4a96-805e-4a0557d5e881\"\n              }\n            },\n        ?   id?: String,\n        ?   pan?: String | Null,\n        ?   address?: String | Null,\n        ?   city?: String | Null,\n        ?   state?: String | Null,\n        ?   pincode?: String | Null,\n        ?   phone?: String | Null,\n        ?   email?: String | Null,\n        ?   contact_person?: String | Null,\n        ?   price_category_id?: String | Null,\n        ?   created_at?: DateTime | Null,\n        ?   updated_at?: DateTime | Null,\n        ?   expense_vouchers?: ExpenseVoucherCreateNestedManyWithoutPartiesInput,\n        ?   party_groups?: PartyGroupCreateNestedOneWithoutPartiesInput,\n        ?   party_addresses?: PartyAddressCreateNestedManyWithoutPartiesInput,\n        ?   party_contacts?: PartyContactCreateNestedManyWithoutPartiesInput,\n        ?   payments?: PaymentCreateNestedManyWithoutPartiesInput,\n        ?   receipts?: ReceiptCreateNestedManyWithoutPartiesInput,\n        ?   vouchers?: VoucherCreateNestedManyWithoutPartiesInput\n          }\n        })\n\nUnknown argument `previous_year_balance`. Available options are marked with ?.\n    at throwValidationException (D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\@prisma\\client\\src\\runtime\\core\\errorRendering\\throwValidationException.ts:46:9)\n    at vn.handleRequestError (D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:212:7)\n    at vn.handleAndLogRequestError (D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:184:12)\n    at vn.request (D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:153:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async a (D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\@prisma\\client\\src\\runtime\\getPrismaClient.ts:1012:24)\n    at async Object.<anonymous> (D:\\My disk - Rebuild\\Pos\\pos1\\packages\\backend\\src\\routes\\parties.ts:280:23)","name":"PrismaClientValidationError","clientVersion":"7.10.1"},"msg":"\nInvalid `app.prisma.party.create()` invocation in\nD:\\My disk - Rebuild\\Pos\\pos1\\packages\\backend\\src\\routes\\parties.ts:280:46\n\n  277 delete (createData as any).company_id;\n  278 \n  279 try {\n→ 280   const party = await app.prisma.party.create({\n          data: {\n            type: \"CUSTOMER\",\n            name: \"Test Customer\",\n            alias: \"TCUST\",\n            mobile: \"9876543210\",\n            gstin: \"27AAAAA0000A1Z5\",\n            credit_limit: new Prisma.Decimal(\"0\"),\n            credit_days: 0,\n            country_code: \"IN\",\n            opening_balance: new Prisma.Decimal(\"0\"),\n            opening_balance_type: \"DR\",\n            previous_year_balance: \"0\",\n            ~~~~~~~~~~~~~~~~~~~~~\n            previous_year_balance_type: \"CR\",\n            is_active: true,\n            companies: {\n              connect: {\n                id: \"f39dc5e9-c9b3-4a96-805e-4a0557d5e881\"\n              }\n            },\n        ?   id?: String,\n        ?   pan?: String | Null,\n        ?   address?: String | Null,\n        ?   city?: String | Null,\n        ?   state?: String | Null,\n        ?   pincode?: String | Null,\n        ?   phone?: String | Null,\n        ?   email?: String | Null,\n        ?   contact_person?: String | Null,\n        ?   price_category_id?: String | Null,\n        ?   created_at?: DateTime | Null,\n        ?   updated_at?: DateTime | Null,\n        ?   expense_vouchers?: ExpenseVoucherCreateNestedManyWithoutPartiesInput,\n        ?   party_groups?: PartyGroupCreateNestedOneWithoutPartiesInput,\n        ?   party_addresses?: PartyAddressCreateNestedManyWithoutPartiesInput,\n        ?   party_contacts?: PartyContactCreateNestedManyWithoutPartiesInput,\n        ?   payments?: PaymentCreateNestedManyWithoutPartiesInput,\n        ?   receipts?: ReceiptCreateNestedManyWithoutPartiesInput,\n        ?   vouchers?: VoucherCreateNestedManyWithoutPartiesInput\n          }\n        })\n\nUnknown argument `previous_year_balance`. Available options are marked with ?."}
+{"level":30,"time":1796306387714,"pid":35976,"hostname":"Hamza","reqId":"req-4","res":{"statusCode":500},"responseTime":108.62509999999747,"msg":"request completed"}
+7:30:31 pm [tsx] change in ./src\routes\parties.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796306432426,"pid":12220,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796306432431,"pid":12220,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796306432586,"pid":12220,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796306432586,"pid":12220,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+{"level":30,"time":1796306452889,"pid":12220,"hostname":"Hamza","reqId":"req-1","req":{"method":"POST","url":"/api/parties","host":"localhost:3001","remoteAddress":"127.0.0.1","remotePort":59205},"msg":"incoming request"}
+prisma:error 
+Invalid `app.prisma.party.create()` invocation in
+D:\My disk - Rebuild\Pos\pos1\packages\backend\src\routes\parties.ts:281:46
+
+  278 delete (createData as any).company_id;
+  279 
+  280 try {
+→ 281   const party = await app.prisma.party.create({
+          data: {
+            type: "CUSTOMER",
+            name: "Test Customer",
+            alias: "TCUST",
+            mobile: "9876543210",
+            gstin: "27AAAAA0000A1Z5",
+            credit_limit: new Prisma.Decimal("0"),
+            credit_days: 0,
+            country_code: "IN",
+            opening_balance: new Prisma.Decimal("0"),
+            opening_balance_type: "DR",
+            previous_year_balance: new Prisma.Decimal("0"),
+            ~~~~~~~~~~~~~~~~~~~~~
+            previous_year_balance_type: "CR",
+            is_active: true,
+            companies: {
+              connect: {
+                id: "f39dc5e9-c9b3-4a96-805e-4a0557d5e881"
+              }
+            },
+        ?   id?: String,
+        ?   pan?: String | Null,
+        ?   address?: String | Null,
+        ?   city?: String | Null,
+        ?   state?: String | Null,
+        ?   pincode?: String | Null,
+        ?   phone?: String | Null,
+        ?   email?: String | Null,
+        ?   contact_person?: String | Null,
+        ?   price_category_id?: String | Null,
+        ?   created_at?: DateTime | Null,
+        ?   updated_at?: DateTime | Null,
+        ?   expense_vouchers?: ExpenseVoucherCreateNestedManyWithoutPartiesInput,
+        ?   party_groups?: PartyGroupCreateNestedOneWithoutPartiesInput,
+        ?   party_addresses?: PartyAddressCreateNestedManyWithoutPartiesInput,
+        ?   party_contacts?: PartyContactCreateNestedManyWithoutPartiesInput,
+        ?   payments?: PaymentCreateNestedManyWithoutPartiesInput,
+        ?   receipts?: ReceiptCreateNestedManyWithoutPartiesInput,
+        ?   vouchers?: VoucherCreateNestedManyWithoutPartiesInput
+          }
+        })
+
+Unknown argument `previous_year_balance`. Available options are marked with ?.
+{"level":50,"time":1796306453361,"pid":12220,"hostname":"Hamza","reqId":"req-1","req":{"method":"POST","url":"/api/parties","host":"localhost:3001","remoteAddress":"127.0.0.1","remotePort":59205},"res":{"statusCode":500},"err":{"type":"PrismaClientValidationError","message":"\nInvalid `app.prisma.party.create()` invocation in\nD:\\My disk - Rebuild\\Pos\\pos1\\packages\\backend\\src\\routes\\parties.ts:281:46\n\n  278 delete (createData as any).company_id;\n  279 \n  280 try {\n→ 281   const party = await app.prisma.party.create({\n          data: {\n            type: \"CUSTOMER\",\n            name: \"Test Customer\",\n            alias: \"TCUST\",\n            mobile: \"9876543210\",\n            gstin: \"27AAAAA0000A1Z5\",\n            credit_limit: new Prisma.Decimal(\"0\"),\n            credit_days: 0,\n            country_code: \"IN\",\n            opening_balance: new Prisma.Decimal(\"0\"),\n            opening_balance_type: \"DR\",\n            previous_year_balance: new Prisma.Decimal(\"0\"),\n            ~~~~~~~~~~~~~~~~~~~~~\n            previous_year_balance_type: \"CR\",\n            is_active: true,\n            companies: {\n              connect: {\n                id: \"f39dc5e9-c9b3-4a96-805e-4a0557d5e881\"\n              }\n            },\n        ?   id?: String,\n        ?   pan?: String | Null,\n        ?   address?: String | Null,\n        ?   city?: String | Null,\n        ?   state?: String | Null,\n        ?   pincode?: String | Null,\n        ?   phone?: String | Null,\n        ?   email?: String | Null,\n        ?   contact_person?: String | Null,\n        ?   price_category_id?: String | Null,\n        ?   created_at?: DateTime | Null,\n        ?   updated_at?: DateTime | Null,\n        ?   expense_vouchers?: ExpenseVoucherCreateNestedManyWithoutPartiesInput,\n        ?   party_groups?: PartyGroupCreateNestedOneWithoutPartiesInput,\n        ?   party_addresses?: PartyAddressCreateNestedManyWithoutPartiesInput,\n        ?   party_contacts?: PartyContactCreateNestedManyWithoutPartiesInput,\n        ?   payments?: PaymentCreateNestedManyWithoutPartiesInput,\n        ?   receipts?: ReceiptCreateNestedManyWithoutPartiesInput,\n        ?   vouchers?: VoucherCreateNestedManyWithoutPartiesInput\n          }\n        })\n\nUnknown argument `previous_year_balance`. Available options are marked with ?.","stack":"PrismaClientValidationError: \nInvalid `app.prisma.party.create()` invocation in\nD:\\My disk - Rebuild\\Pos\\pos1\\packages\\backend\\src\\routes\\parties.ts:281:46\n\n  278 delete (createData as any).company_id;\n  279 \n  280 try {\n→ 281   const party = await app.prisma.party.create({\n          data: {\n            type: \"CUSTOMER\",\n            name: \"Test Customer\",\n            alias: \"TCUST\",\n            mobile: \"9876543210\",\n            gstin: \"27AAAAA0000A1Z5\",\n            credit_limit: new Prisma.Decimal(\"0\"),\n            credit_days: 0,\n            country_code: \"IN\",\n            opening_balance: new Prisma.Decimal(\"0\"),\n            opening_balance_type: \"DR\",\n            previous_year_balance: new Prisma.Decimal(\"0\"),\n            ~~~~~~~~~~~~~~~~~~~~~\n            previous_year_balance_type: \"CR\",\n            is_active: true,\n            companies: {\n              connect: {\n                id: \"f39dc5e9-c9b3-4a96-805e-4a0557d5e881\"\n              }\n            },\n        ?   id?: String,\n        ?   pan?: String | Null,\n        ?   address?: String | Null,\n        ?   city?: String | Null,\n        ?   state?: String | Null,\n        ?   pincode?: String | Null,\n        ?   phone?: String | Null,\n        ?   email?: String | Null,\n        ?   contact_person?: String | Null,\n        ?   price_category_id?: String | Null,\n        ?   created_at?: DateTime | Null,\n        ?   updated_at?: DateTime | Null,\n        ?   expense_vouchers?: ExpenseVoucherCreateNestedManyWithoutPartiesInput,\n        ?   party_groups?: PartyGroupCreateNestedOneWithoutPartiesInput,\n        ?   party_addresses?: PartyAddressCreateNestedManyWithoutPartiesInput,\n        ?   party_contacts?: PartyContactCreateNestedManyWithoutPartiesInput,\n        ?   payments?: PaymentCreateNestedManyWithoutPartiesInput,\n        ?   receipts?: ReceiptCreateNestedManyWithoutPartiesInput,\n        ?   vouchers?: VoucherCreateNestedManyWithoutPartiesInput\n          }\n        })\n\nUnknown argument `previous_year_balance`. Available options are marked with ?.\n    at throwValidationException (D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\@prisma\\client\\src\\runtime\\core\\errorRendering\\throwValidationException.ts:46:9)\n    at vn.handleRequestError (D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:212:7)\n    at vn.handleAndLogRequestError (D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:184:12)\n    at vn.request (D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:153:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async a (D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\@prisma\\client\\src\\runtime\\getPrismaClient.ts:1012:24)\n    at async Object.<anonymous> (D:\\My disk - Rebuild\\Pos\\pos1\\packages\\backend\\src\\routes\\parties.ts:281:23)","name":"PrismaClientValidationError","clientVersion":"7.10.1"},"msg":"\nInvalid `app.prisma.party.create()` invocation in\nD:\\My disk - Rebuild\\Pos\\pos1\\packages\\backend\\src\\routes\\parties.ts:281:46\n\n  278 delete (createData as any).company_id;\n  279 \n  280 try {\n→ 281   const party = await app.prisma.party.create({\n          data: {\n            type: \"CUSTOMER\",\n            name: \"Test Customer\",\n            alias: \"TCUST\",\n            mobile: \"9876543210\",\n            gstin: \"27AAAAA0000A1Z5\",\n            credit_limit: new Prisma.Decimal(\"0\"),\n            credit_days: 0,\n            country_code: \"IN\",\n            opening_balance: new Prisma.Decimal(\"0\"),\n            opening_balance_type: \"DR\",\n            previous_year_balance: new Prisma.Decimal(\"0\"),\n            ~~~~~~~~~~~~~~~~~~~~~\n            previous_year_balance_type: \"CR\",\n            is_active: true,\n            companies: {\n              connect: {\n                id: \"f39dc5e9-c9b3-4a96-805e-4a0557d5e881\"\n              }\n            },\n        ?   id?: String,\n        ?   pan?: String | Null,\n        ?   address?: String | Null,\n        ?   city?: String | Null,\n        ?   state?: String | Null,\n        ?   pincode?: String | Null,\n        ?   phone?: String | Null,\n        ?   email?: String | Null,\n        ?   contact_person?: String | Null,\n        ?   price_category_id?: String | Null,\n        ?   created_at?: DateTime | Null,\n        ?   updated_at?: DateTime | Null,\n        ?   expense_vouchers?: ExpenseVoucherCreateNestedManyWithoutPartiesInput,\n        ?   party_groups?: PartyGroupCreateNestedOneWithoutPartiesInput,\n        ?   party_addresses?: PartyAddressCreateNestedManyWithoutPartiesInput,\n        ?   party_contacts?: PartyContactCreateNestedManyWithoutPartiesInput,\n        ?   payments?: PaymentCreateNestedManyWithoutPartiesInput,\n        ?   receipts?: ReceiptCreateNestedManyWithoutPartiesInput,\n        ?   vouchers?: VoucherCreateNestedManyWithoutPartiesInput\n          }\n        })\n\nUnknown argument `previous_year_balance`. Available options are marked with ?."}
+{"level":30,"time":1796306453368,"pid":12220,"hostname":"Hamza","reqId":"req-1","res":{"statusCode":500},"responseTime":477.5015999999996,"msg":"request completed"}
+7:31:13 pm [tsx] unlink in ./..\..\node_modules\.prisma\client\default.js Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796306473690,"pid":35448,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796306473695,"pid":35448,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796306473890,"pid":35448,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796306473890,"pid":35448,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+{"level":30,"time":1796306495262,"pid":35448,"hostname":"Hamza","reqId":"req-1","req":{"method":"POST","url":"/api/parties","host":"localhost:3001","remoteAddress":"127.0.0.1","remotePort":50413},"msg":"incoming request"}
+prisma:error 
+Invalid `app.prisma.party.findFirst()` invocation in
+D:\My disk - Rebuild\Pos\pos1\packages\backend\src\routes\parties.ts:231:53
+
+  228 
+  229 // Check for duplicate fields within company
+  230 // Check duplicate name
+→ 231 const existingByName = await app.prisma.party.findFirst(
+The column `parties.aadhaar` does not exist in the current database.
+{"level":50,"time":1796306495492,"pid":35448,"hostname":"Hamza","reqId":"req-1","req":{"method":"POST","url":"/api/parties","host":"localhost:3001","remoteAddress":"127.0.0.1","remotePort":50413},"res":{"statusCode":500},"err":{"type":"PrismaClientKnownRequestError","message":"\nInvalid `app.prisma.party.findFirst()` invocation in\nD:\\My disk - Rebuild\\Pos\\pos1\\packages\\backend\\src\\routes\\parties.ts:231:53\n\n  228 \n  229 // Check for duplicate fields within company\n  230 // Check duplicate name\n→ 231 const existingByName = await app.prisma.party.findFirst(\nThe column `parties.aadhaar` does not exist in the current database.","stack":"PrismaClientKnownRequestError: \nInvalid `app.prisma.party.findFirst()` invocation in\nD:\\My disk - Rebuild\\Pos\\pos1\\packages\\backend\\src\\routes\\parties.ts:231:53\n\n  228 \n  229 // Check for duplicate fields within company\n  230 // Check duplicate name\n→ 231 const existingByName = await app.prisma.party.findFirst(\nThe column `parties.aadhaar` does not exist in the current database.\n    at vn.handleRequestError (D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:238:13)\n    at vn.handleAndLogRequestError (D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:184:12)\n    at vn.request (D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:153:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async a (D:\\My disk - Rebuild\\Pos\\pos1\\node_modules\\@prisma\\client\\src\\runtime\\getPrismaClient.ts:1012:24)\n    at async Object.<anonymous> (D:\\My disk - Rebuild\\Pos\\pos1\\packages\\backend\\src\\routes\\parties.ts:231:30)","code":"P2022","meta":{"modelName":"Party","driverAdapterError":{"name":"DriverAdapterError","cause":{"originalCode":"42703","originalMessage":"column parties.aadhaar does not exist","kind":"ColumnNotFound","column":"parties.aadhaar"}}},"clientVersion":"7.10.1","name":"PrismaClientKnownRequestError"},"msg":"\nInvalid `app.prisma.party.findFirst()` invocation in\nD:\\My disk - Rebuild\\Pos\\pos1\\packages\\backend\\src\\routes\\parties.ts:231:53\n\n  228 \n  229 // Check for duplicate fields within company\n  230 // Check duplicate name\n→ 231 const existingByName = await app.prisma.party.findFirst(\nThe column `parties.aadhaar` does not exist in the current database."}
+{"level":30,"time":1796306495494,"pid":35448,"hostname":"Hamza","reqId":"req-1","res":{"statusCode":500},"responseTime":231.83420000000115,"msg":"request completed"}
+9:48:08 pm [tsx] change in ./src\routes\parties.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796314688951,"pid":30048,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796314688956,"pid":30048,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796314689116,"pid":30048,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796314689116,"pid":30048,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+9:48:20 pm [tsx] change in ./src\routes\parties.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796314701537,"pid":30956,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796314701542,"pid":30956,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796314701716,"pid":30956,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796314701716,"pid":30956,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+9:48:34 pm [tsx] change in ./src\routes\parties.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796314715005,"pid":23040,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796314715011,"pid":23040,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796314715185,"pid":23040,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796314715185,"pid":23040,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+9:49:26 pm [tsx] change in ./src\routes\parties.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796314767626,"pid":5676,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796314767632,"pid":5676,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796314767784,"pid":5676,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796314767784,"pid":5676,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+9:49:37 pm [tsx] change in ./src\routes\parties.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796314778523,"pid":29168,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796314778527,"pid":29168,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796314778696,"pid":29168,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796314778696,"pid":29168,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+10:43:09 pm [tsx] change in ./src\server.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796317991445,"pid":39740,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796317991453,"pid":39740,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796317991858,"pid":39740,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796317991858,"pid":39740,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+10:43:14 pm [tsx] change in ./src\server.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796317995374,"pid":11372,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796317995382,"pid":11372,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796317995814,"pid":11372,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796317995814,"pid":11372,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+10:44:50 pm [tsx] change in ./src\routes\party-groups.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796318090902,"pid":40104,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796318090906,"pid":40104,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796318091069,"pid":40104,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796318091069,"pid":40104,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+10:45:05 pm [tsx] change in ./src\routes\party-groups.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796318105718,"pid":41288,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796318105723,"pid":41288,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796318105881,"pid":41288,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796318105882,"pid":41288,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+10:45:15 pm [tsx] change in ./src\routes\party-groups.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796318115723,"pid":36680,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796318115727,"pid":36680,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796318115890,"pid":36680,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796318115890,"pid":36680,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+10:45:27 pm [tsx] change in ./src\routes\party-groups.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796318127970,"pid":3560,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796318127976,"pid":3560,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796318128131,"pid":3560,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796318128131,"pid":3560,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+10:45:55 pm [tsx] change in ./src\routes\party-groups.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796318156508,"pid":25544,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796318156512,"pid":25544,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796318156666,"pid":25544,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796318156666,"pid":25544,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+10:46:32 pm [tsx] change in ./src\routes\party-groups.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796318192757,"pid":29508,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796318192761,"pid":29508,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796318192907,"pid":29508,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796318192907,"pid":29508,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+10:46:54 pm [tsx] change in ./src\routes\party-groups.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796318214728,"pid":32688,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796318214734,"pid":32688,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796318214892,"pid":32688,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796318214892,"pid":32688,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+10:49:40 pm [tsx] change in ./src\routes\parties.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796318380736,"pid":28840,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796318380740,"pid":28840,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796318380918,"pid":28840,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796318380918,"pid":28840,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+10:49:51 pm [tsx] change in ./src\routes\parties.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796318392602,"pid":41972,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796318392607,"pid":41972,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796318392800,"pid":41972,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796318392800,"pid":41972,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+10:50:13 pm [tsx] change in ./src\routes\parties.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796318413827,"pid":14060,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796318413830,"pid":14060,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796318413995,"pid":14060,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796318413995,"pid":14060,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+11:12:03 pm [tsx] unlink in ./..\..\node_modules\.prisma\client\default.js Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796319724339,"pid":40968,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796319724344,"pid":40968,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796319724527,"pid":40968,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796319724527,"pid":40968,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+11:14:05 pm [tsx] unlink in ./..\..\node_modules\.prisma\client\default.js Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796319846271,"pid":26288,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796319846276,"pid":26288,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796319846472,"pid":26288,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796319846472,"pid":26288,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+3:32:46 am [tsx] unlink in ./..\..\node_modules\.prisma\client\default.js Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796335368939,"pid":12044,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796335368944,"pid":12044,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796335369105,"pid":12044,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796335369105,"pid":12044,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+3:46:40 am [tsx] unlink in ./..\..\node_modules\.prisma\client\default.js Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796336201057,"pid":32244,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796336201063,"pid":32244,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796336201257,"pid":32244,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796336201258,"pid":32244,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+3:59:09 am [tsx] change in ./..\..\node_modules\.prisma\client\query_compiler_fast_bg.wasm-base64.js Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796336950516,"pid":32948,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796336950520,"pid":32948,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796336950760,"pid":32948,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796336950760,"pid":32948,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:01:09 am [tsx] change in ./src\routes\parties.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796337070222,"pid":39728,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796337070227,"pid":39728,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796337070403,"pid":39728,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796337070403,"pid":39728,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:01:23 am [tsx] change in ./src\routes\parties.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796337084420,"pid":16652,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796337084426,"pid":16652,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796337084626,"pid":16652,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796337084626,"pid":16652,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:01:32 am [tsx] change in ./src\routes\parties.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796337093328,"pid":43116,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796337093334,"pid":43116,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796337093538,"pid":43116,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796337093538,"pid":43116,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:02:04 am [tsx] change in ./src\routes\parties.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796337125019,"pid":43164,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796337125023,"pid":43164,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796337125211,"pid":43164,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796337125211,"pid":43164,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:03:16 am [tsx] change in ./src\routes\parties.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796337197283,"pid":39820,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796337197291,"pid":39820,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796337197448,"pid":39820,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796337197448,"pid":39820,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:03:31 am [tsx] change in ./src\routes\parties.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796337212796,"pid":33408,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796337212801,"pid":33408,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796337213028,"pid":33408,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796337213028,"pid":33408,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:04:08 am [tsx] unlink in ./..\..\node_modules\.prisma\client\index.js Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796337249702,"pid":35468,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796337249708,"pid":35468,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796337249889,"pid":35468,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796337249889,"pid":35468,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:21:48 am [tsx] change in ./src\routes\items.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796338309531,"pid":36872,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796338309536,"pid":36872,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796338309759,"pid":36872,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796338309759,"pid":36872,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:21:52 am [tsx] change in ./src\routes\items.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796338313035,"pid":30928,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796338313041,"pid":30928,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796338313263,"pid":30928,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796338313263,"pid":30928,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:21:55 am [tsx] change in ./src\routes\items.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796338316116,"pid":29408,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796338316123,"pid":29408,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796338316344,"pid":29408,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796338316344,"pid":29408,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:21:59 am [tsx] change in ./src\routes\items.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796338320418,"pid":8056,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796338320424,"pid":8056,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796338320649,"pid":8056,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796338320649,"pid":8056,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:22:05 am [tsx] change in ./src\routes\items.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796338326755,"pid":27852,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796338326765,"pid":27852,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796338327033,"pid":27852,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796338327033,"pid":27852,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:22:13 am [tsx] change in ./src\routes\items.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796338333927,"pid":6936,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796338333932,"pid":6936,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796338334150,"pid":6936,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796338334150,"pid":6936,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:22:22 am [tsx] change in ./src\routes\items.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796338343165,"pid":21616,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796338343169,"pid":21616,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796338343409,"pid":21616,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796338343409,"pid":21616,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:22:45 am [tsx] change in ./src\routes\items.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796338365978,"pid":38396,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796338365984,"pid":38396,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796338366238,"pid":38396,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796338366238,"pid":38396,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:23:04 am [tsx] change in ./src\routes\items.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796338385067,"pid":8312,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796338385071,"pid":8312,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796338385329,"pid":8312,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796338385329,"pid":8312,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:23:46 am [tsx] change in ./src\routes\items.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796338427234,"pid":39552,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796338427240,"pid":39552,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796338427451,"pid":39552,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796338427451,"pid":39552,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:48:40 am [tsx] change in ./src\routes\items.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796339921929,"pid":36460,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796339921937,"pid":36460,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796339922258,"pid":36460,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796339922258,"pid":36460,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:48:44 am [tsx] change in ./src\routes\items.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796339925609,"pid":30068,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796339925614,"pid":30068,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796339925883,"pid":30068,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796339925884,"pid":30068,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}
+4:48:46 am [tsx] change in ./src\routes\items.ts Restarting...
+◇ injected env (0) from ..\.env
+{"level":30,"time":1796339927744,"pid":35772,"hostname":"Hamza","msg":"Prisma client initialized"}
+Voucher Create Schema: {
+  "type": "object",
+  "properties": {
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "voucher_type_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "voucher_number": {
+      "type": "string",
+      "maxLength": 50
+    },
+    "party_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "warehouse_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reference_number": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "narration": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "POSTED"
+      ],
+      "default": "DRAFT"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "credit_amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0"
+          },
+          "narration": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "cost_center_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "ledger_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "company_id",
+    "voucher_type_id",
+    "date",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
+Server listening on port 3001
+{"level":30,"time":1796339927751,"pid":35772,"hostname":"Hamza","msg":"Auth plugin initialized with JWT + HTTP-only cookies"}
+{"level":30,"time":1796339928031,"pid":35772,"hostname":"Hamza","msg":"Server listening at http://127.0.0.1:3001"}
+{"level":30,"time":1796339928031,"pid":35772,"hostname":"Hamza","msg":"Server listening at http://192.168.1.10:3001"}

@@ -13,6 +13,7 @@ import { vouchersRoutes } from './routes/vouchers.js';
 import { syncRoutes } from './routes/sync.js';
 import { usersRoutes } from './routes/users.js';
 import { companySettingsRoutes } from './routes/company-settings.js';
+import { partyGroupRoutes } from './routes/party-groups.js';
 
 const app = Fastify({ logger: true });
 
@@ -33,6 +34,7 @@ await app.register(async (api) => {
   await api.register(syncRoutes);
   await api.register(usersRoutes);
 await api.register(companySettingsRoutes);
+await api.register(partyGroupRoutes);
 }, { prefix: '/api' });
 
 // Global Error Handler

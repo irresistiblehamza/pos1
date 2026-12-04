@@ -897,25 +897,71 @@ async function main() {
   console.log("✅ Items seeded: 2");
 
   // Item Price Lists - match actual schema: name, priceType, isDefault, isActive (NO code field)
-  const priceList = await prisma.itemPriceList.upsert({
+  // Fixed A-Z price categories: Standard Price List = A, create B-Z per company
+  const standardPriceList = await prisma.itemPriceList.upsert({
     where: { company_id_name: { company_id: company.id, name: "Standard Price List" } },
-    update: {},
+    update: {
+      category_code: "A",
+    },
     create: {
       company_id: company.id,
       name: "Standard Price List",
       price_type: "SALES",
       is_default: true,
       is_active: true,
+      category_code: "A",
     },
   });
 
+  // Create categories B-Z for this company (idempotent by category_code)
+  const categoriesCreated: string[] = [];
+  const categoriesSkipped: string[] = [];
+  for (let i = 1; i < 26; i++) {
+    const code = String.fromCharCode(65 + i); // B=66, C=67, ..., Z=90
+    const name = `Price Category ${code}`;
+    const existing = await prisma.itemPriceList.findUnique({
+      where: { company_id_category_code: { company_id: company.id, category_code: code } },
+    });
+    if (existing) {
+      categoriesSkipped.push(code);
+      continue;
+    }
+    await prisma.itemPriceList.create({
+      data: {
+        company_id: company.id,
+        name,
+        price_type: "SALES",
+        is_default: false,
+        is_active: true,
+        category_code: code,
+      },
+    });
+    categoriesCreated.push(code);
+  }
+
+  const allCategories = await prisma.itemPriceList.findMany({
+    where: { company_id: company.id },
+    select: { category_code: true, name: true },
+    orderBy: { category_code: "asc" },
+  });
+  console.log(`✅ ItemPriceList categories for ${company.name}: ${allCategories.length} total (created: ${categoriesCreated.length}, skipped: ${categoriesSkipped.length})`);
+  console.log(`   Categories: ${allCategories.map(c => `${c.category_code}=${c.name}`).join(", ")}`);
+
+  // Check for conflicts - if Standard Price List didn't get category A or duplicates exist
+  const standardWithA = await prisma.itemPriceList.findFirst({
+    where: { company_id: company.id, name: "Standard Price List", category_code: "A" },
+  });
+  if (!standardWithA) {
+    throw new Error(`Conflict: Standard Price List not mapped to category A for company ${company.id}`);
+  }
+
   // Item Prices - match actual schema: companyId, priceListId, itemId, rate, effectiveFrom, effectiveTo
   await prisma.itemPrice.upsert({
-    where: { price_list_id_item_id_effective_from: { price_list_id: priceList.id, item_id: item1.id, effective_from: new Date("2025-04-01") } },
+    where: { price_list_id_item_id_effective_from: { price_list_id: standardPriceList.id, item_id: item1.id, effective_from: new Date("2025-04-01") } },
     update: {},
     create: {
       company_id: company.id,
-      price_list_id: priceList.id,
+      price_list_id: standardPriceList.id,
       item_id: item1.id,
       rate: new Prisma.Decimal(550),
       effective_from: new Date("2025-04-01"),
@@ -924,11 +970,11 @@ async function main() {
   });
 
   await prisma.itemPrice.upsert({
-    where: { price_list_id_item_id_effective_from: { price_list_id: priceList.id, item_id: item2.id, effective_from: new Date("2025-04-01") } },
+    where: { price_list_id_item_id_effective_from: { price_list_id: standardPriceList.id, item_id: item2.id, effective_from: new Date("2025-04-01") } },
     update: {},
     create: {
       company_id: company.id,
-      price_list_id: priceList.id,
+      price_list_id: standardPriceList.id,
       item_id: item2.id,
       rate: new Prisma.Decimal(850),
       effective_from: new Date("2025-04-01"),

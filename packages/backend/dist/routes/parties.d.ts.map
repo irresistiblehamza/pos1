@@ -1,1 +1,1 @@
-{"version":3,"file":"parties.d.ts","sourceRoot":"","sources":["../../src/routes/parties.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,eAAe,EAAgC,MAAM,SAAS,CAAC;AAoG7E,wBAAsB,aAAa,CAAC,GAAG,EAAE,eAAe,GAAG,OAAO,CAAC,IAAI,CAAC,CA+PvE"}
+{"version":3,"file":"parties.d.ts","sourceRoot":"","sources":["../../src/routes/parties.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,eAAe,EAAgC,MAAM,SAAS,CAAC;AA+G7E,wBAAsB,aAAa,CAAC,GAAG,EAAE,eAAe,GAAG,OAAO,CAAC,IAAI,CAAC,CA4TvE"}
