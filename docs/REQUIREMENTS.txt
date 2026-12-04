@@ -1,0 +1,2316 @@
+CLOUD POS & BILLING SOFTWARE
+MASTER SOFTWARE REQUIREMENTS SPECIFICATION (SRS)
+FUNCTIONAL REQUIREMENTS + COMPLETE WORKFLOWS
+Version: 1.0
+Document Type: Plain Text Master Development Specification
+
+======================================================================
+0. PROJECT OBJECTIVE
+======================================================================
+
+Develop a secure, cloud-based, multi-user POS, billing, inventory,
+voucher, accounting, approval, reporting and BUSY synchronization
+application.
+
+The application must be a real working business system, not merely a UI
+prototype. All forms, tables, buttons, calculations, permissions,
+transactions, workflows, reports, audit logs and synchronization
+processes must be connected to the database and function correctly.
+
+Core operating model:
+- Cloud application is used for day-to-day transaction entry and review.
+- Single company structure is used in the initial release.
+- Multiple warehouses are supported.
+- Transactions are created in the cloud.
+- Approval is required according to configured workflow; default policy
+  is that all applicable transactions require approval.
+- Draft and pending transactions do not affect stock or accounting.
+- Approved transactions are posted exactly once.
+- Stock ledger and accounting ledger are separate but linked.
+- BUSY Accounting is synchronized using a scheduled integration process.
+- PostgreSQL is the database.
+- Users have role-based permissions and warehouse access restrictions.
+
+Do not hardcode sample balances or sample transactions into production.
+Demo data must be clearly identified and separable from real data.
+
+======================================================================
+1. GENERAL APPLICATION REQUIREMENTS
+======================================================================
+
+1.1 Platform
+- Responsive web application for desktop, tablet and mobile.
+- Desktop layout optimized for accounting and data entry.
+- Mobile layout optimized for viewing, approvals and simpler entry.
+- Support modern browsers.
+- Use a consistent UI component library/design system.
+- Use a professional ERP interface with fixed/collapsible sidebar,
+  top header, page workspace, tables, forms, modals and notifications.
+
+1.2 General Layout
+- Left navigation/sidebar.
+- Top bar containing company, global search, notifications, help,
+  user profile and logout.
+- Main content area.
+- Breadcrumbs and page title.
+- Contextual create/action buttons.
+- Footer/status area showing application and sync status.
+- Sidebar collapsible.
+- Current company and active warehouse selection must be visible where
+  relevant.
+- Remember user interface preferences where appropriate.
+
+1.3 Navigation
+- Dashboard.
+- Transactions.
+- Masters.
+- Inventory.
+- Approvals.
+- Accounting.
+- Reports.
+- BUSY Synchronization.
+- User Management.
+- Settings.
+- Audit Logs.
+
+1.4 UI Behaviour
+- Searchable dropdowns for parties, items, accounts, warehouses and units.
+- Keyboard-friendly navigation for billing and data-entry forms.
+- Tables support sorting, filters, pagination, column visibility where
+  practical, and export.
+- Forms show required fields and validation messages.
+- Save buttons show processing state and prevent duplicate clicks.
+- Confirm destructive or irreversible actions.
+- Display clear success, warning and error notifications.
+- Provide loading states and empty states.
+- Do not silently fail.
+- Preserve entered data if validation or network errors occur.
+- Date, number, currency and quantity formatting must be consistent.
+- Use Indian number formatting where appropriate, including INR.
+- Avoid excessive modal nesting.
+- Provide quick-create option for party/item masters from transaction
+  forms, subject to permissions.
+
+1.5 Global Search
+Search should be able to locate permitted records, including:
+- Voucher number.
+- Party name, alias and mobile.
+- Item name, alias and barcode.
+- Account name.
+- Reference/invoice number.
+- Transaction type.
+- Search results must respect user permissions and warehouse scope.
+- Clicking a result opens the relevant record or details screen.
+
+1.6 Notifications
+Provide in-app notifications for:
+- Transactions awaiting approval.
+- Approved transactions.
+- Rejected transactions.
+- Returned transactions.
+- Low stock alerts.
+- Sync failures.
+- Important system events.
+- Notifications should link to the related record.
+- Read/unread status and mark-all-read action.
+
+======================================================================
+2. LOGIN, SECURITY AND USER SESSION
+======================================================================
+
+2.1 Login
+- Login using configured email/username and password.
+- Validate credentials on server.
+- Never store plain-text passwords.
+- Provide logout.
+- Provide password change.
+- Password reset workflow using configured secure method.
+- Show generic authentication errors without exposing sensitive details.
+- Support account lockout/rate limiting after repeated failed attempts.
+- Session expiry and secure session handling.
+- Optional future MFA support.
+
+2.2 User Profile
+- User name.
+- Username/email.
+- Mobile/contact details if configured.
+- Role(s).
+- Assigned warehouse(s).
+- Status: Active/Inactive.
+- Last login.
+- Password change.
+- User preferences.
+
+2.3 Security
+- Backend must enforce all permissions; hiding buttons is not enough.
+- Validate every API request.
+- Protect against SQL injection, XSS, CSRF where applicable,
+  unauthorized record access and mass-assignment attacks.
+- Encrypt secrets and integration credentials.
+- Use secure transport.
+- Maintain authentication and important security logs.
+- Restrict sensitive configuration screens.
+- Never expose database credentials to frontend.
+- Apply safe file upload limits and validation.
+- Provide backup and recovery procedures.
+
+2.4 Session Workflow
+1. User enters credentials.
+2. Server validates credentials.
+3. Server checks active status and access policy.
+4. Session/token is issued securely.
+5. User permissions and accessible warehouses are loaded.
+6. User is routed to dashboard.
+7. Session expires or user logs out.
+8. Access is revoked when account is disabled or security policy requires.
+
+======================================================================
+3. COMPANY AND SYSTEM CONFIGURATION
+======================================================================
+
+Initial version supports one company, but data model should avoid
+unnecessary assumptions that prevent future multi-company support.
+
+Company profile fields:
+- Company legal/display name.
+- Print name.
+- Address.
+- City, state, PIN.
+- Phone and email.
+- Website.
+- Logo.
+- Tax/GST identification fields, optional/configurable.
+- Financial year start/end.
+- Currency.
+- Date format.
+- Number format.
+- Invoice footer/terms.
+- Default warehouse.
+- Default payment methods.
+- Default tax configuration.
+
+Settings must be permission-restricted.
+
+3.1 Financial Year
+- Configure financial year.
+- Transactions must have dates.
+- Prevent transactions in closed periods unless authorized.
+- Provide period lock/close mechanism.
+- Closing a period must not delete history.
+- Reopening a period requires permission and audit entry.
+
+3.2 Voucher Numbering
+Configure numbering independently by voucher type:
+- Prefix.
+- Suffix.
+- Starting number.
+- Number length/zero padding.
+- Financial year reset policy.
+- Manual numbering permission if allowed.
+- Duplicate prevention.
+- Voucher numbers must be generated safely under concurrent use.
+- Do not reuse posted voucher numbers.
+
+3.3 Tax Configuration
+- Tax feature must be configurable.
+- GST/tax may be enabled or disabled according to business configuration.
+- Tax categories/rates and inclusive/exclusive pricing must be supported
+  as applicable.
+- Tax calculations must be server-validated.
+- Tax changes must not retroactively change posted transactions.
+- Tax reports should use posted tax data.
+
+======================================================================
+4. DASHBOARD
+======================================================================
+
+4.1 Dashboard Purpose
+Display business summary and shortcuts based on user role.
+
+4.2 Summary Cards
+- Today's sales.
+- Today's purchases.
+- Receivables.
+- Payables.
+- Cash balance.
+- Bank balance.
+- Stock value.
+- Pending approvals.
+- Optional sales return/purchase return summaries.
+
+4.3 Dashboard Reports/Charts
+- Sales trend by day/week/month/year.
+- Purchase trend.
+- Sales vs purchases.
+- Top selling items.
+- Stock movement.
+- Payment collection summary.
+- Warehouse stock summary.
+
+4.4 Recent Activity
+- Recent sales.
+- Recent purchases.
+- Recent receipts.
+- Recent payments.
+- Recent transfers.
+- Pending approvals.
+- Recent sync activity.
+
+4.5 Alerts
+- Low stock.
+- Out of stock.
+- Negative stock attempts.
+- Pending approvals.
+- Failed sync.
+- Overdue receivables/payables if enabled.
+
+4.6 Dashboard Workflow
+1. Authenticate user.
+2. Determine permissions and warehouse scope.
+3. Load selected date range and company context.
+4. Calculate/read dashboard aggregates from posted data.
+5. Display cards, charts and alerts.
+6. Clicking a card opens corresponding filtered report.
+7. Dashboard totals must not include drafts or unposted transactions
+   unless the card is explicitly labeled as pending/draft.
+
+======================================================================
+5. MASTER DATA MANAGEMENT
+======================================================================
+
+Master data is shared by transactions. Master records must be searchable,
+validated, permission-controlled and auditable.
+
+----------------------------------------------------------------------
+5A. PARTY MASTER (CUSTOMER / SUPPLIER / BOTH)
+----------------------------------------------------------------------
+
+Fields:
+- Party name (required).
+- Alias (required or system-generated according to policy).
+- Print name.
+- Mobile number.
+- Alternate phone.
+- Email.
+- Party group.
+- Party type: Customer, Supplier, Both, or other configured type.
+- Billing address.
+- Shipping address.
+- City.
+- State.
+- PIN/postal code.
+- Country.
+- Tax/GST number, optional.
+- Credit limit, optional.
+- Credit days, optional.
+- Price category, optional.
+- Opening balance.
+- Opening balance type: Debit/Credit.
+- Opening balance date.
+- Notes.
+- Active/inactive status.
+
+Party list:
+- Search name, alias, phone.
+- Filter group/type/status.
+- Filter outstanding balance.
+- Sort and paginate.
+- View/edit subject to permission.
+- Open ledger.
+- View transactions.
+- Export permitted data.
+
+Create Party Workflow:
+1. User opens Party Master or quick-create party.
+2. System checks permission.
+3. User enters/searches party name/mobile/alias.
+4. System warns about possible duplicate records.
+5. User enters party details.
+6. User selects party group and type.
+7. User enters contact/address/tax details.
+8. User enters opening balance if applicable.
+9. Validate mandatory fields and formats.
+10. Save.
+11. Record audit history.
+12. Party becomes available in transactions.
+
+Party Edit Workflow:
+1. Open existing party.
+2. Load current details.
+3. Validate permission.
+4. User edits fields.
+5. Check duplicates/constraints.
+6. Save changes.
+7. Record before/after audit data.
+8. Historical posted transactions must retain their original transaction
+   snapshots where necessary (e.g. invoice print name/address/tax data).
+
+Party Deactivation:
+- Do not delete party with transaction history.
+- Deactivate/mark inactive.
+- Inactive party cannot be selected for new transactions unless
+  authorized override.
+- Historical transactions and ledger remain accessible.
+
+Party Ledger:
+- Opening balance.
+- Posted debit/credit transactions.
+- Receipts/payments/adjustments.
+- Running balance.
+- Date range.
+- Voucher link.
+- Export/print.
+- Drill down into voucher.
+
+----------------------------------------------------------------------
+5B. ITEM MASTER
+----------------------------------------------------------------------
+
+Item fields:
+- Item name (required).
+- Alias (required/auto-generated according to configuration).
+- Additional aliases.
+- Barcode/QR code, optional.
+- Item group/category.
+- Brand, optional.
+- Main unit (required).
+- Alternative unit, optional.
+- Conversion factor, optional.
+- Item type: Stock, Non-stock, Service, as configured.
+- Opening stock.
+- Opening stock warehouse.
+- Opening stock valuation rate.
+- Purchase rate.
+- Sales rate.
+- Price category rates.
+- Minimum/reorder quantity.
+- Maximum quantity, optional.
+- Tax category, optional.
+- Batch/lot tracking flag, optional.
+- Expiry tracking flag, optional.
+- Serial tracking flag, optional.
+- Description.
+- Active/inactive status.
+
+Item List:
+- Search item name, alias, barcode.
+- Filter group, brand, warehouse, stock status.
+- Show current stock by warehouse.
+- Show total stock.
+- Show purchase and sales rates if permitted.
+- Open item ledger.
+- Edit item.
+- Export.
+
+Create Item Workflow:
+1. Open Item Master.
+2. Search for existing item.
+3. Check duplicate name/alias/barcode.
+4. Enter item identification.
+5. Select group/category.
+6. Select main unit.
+7. Select optional alternative unit.
+8. Enter conversion factor if applicable.
+9. Enter prices and price category values.
+10. Configure tax.
+11. Configure stock/reorder/batch settings.
+12. Enter opening balance only through controlled opening process.
+13. Validate all values.
+14. Save item.
+15. Record audit history.
+16. Item becomes available to transactions.
+
+Unit Conversion:
+- Conversion must be explicit and validated.
+- Example: 1 box = 12 pieces.
+- System must calculate quantities consistently.
+- Stock ledger must use a defined base/main unit.
+- Transaction display may use alternate unit but stock conversion
+  must be correct.
+- Prevent invalid zero/negative conversion factors.
+
+Item Deactivation:
+- Items with history cannot be physically deleted.
+- Mark inactive.
+- Inactive items cannot be added to new transactions except permitted
+  historical/adjustment scenarios.
+- Existing ledgers remain available.
+
+----------------------------------------------------------------------
+5C. ITEM GROUPS / CATEGORIES
+----------------------------------------------------------------------
+
+- Create, edit and deactivate groups.
+- Group name and unique alias/code.
+- Parent group for hierarchy if supported.
+- Group type.
+- Description.
+- Prevent deleting groups containing active items or history.
+- Group filters must be available in item list and reports.
+
+Workflow:
+1. Create group.
+2. Validate name/code uniqueness.
+3. Optionally select parent group.
+4. Save.
+5. Use group in Item Master.
+6. Deactivate when no longer required.
+
+----------------------------------------------------------------------
+5D. PARTY GROUPS
+----------------------------------------------------------------------
+
+- Group name.
+- Group type/nature (debtors, creditors, other).
+- Parent group if hierarchy is supported.
+- Accounting linkage/default account where applicable.
+- Validate group classification.
+- Prevent inappropriate group changes where historical accounting
+  integrity would be affected.
+- Party group is used for filtering, reporting and accounting defaults.
+
+----------------------------------------------------------------------
+5E. UNITS
+----------------------------------------------------------------------
+
+- Unit name.
+- Short symbol.
+- Decimal precision.
+- Unit type if applicable.
+- Active/inactive.
+- Examples: pcs, kg, g, litre, ml, box.
+- Units referenced by items cannot be deleted.
+- Changing unit definitions must not corrupt historical transactions.
+
+----------------------------------------------------------------------
+5F. PRICE CATEGORIES
+----------------------------------------------------------------------
+
+- Support default price and configurable additional price categories.
+- Category name/code.
+- Description.
+- Active status.
+- Item rate per category.
+- User permission to view/edit rates.
+- Transaction may use party's assigned category or user-selected
+  category according to settings.
+- Rate selection must be visible and traceable.
+
+----------------------------------------------------------------------
+5G. WAREHOUSES
+----------------------------------------------------------------------
+
+Fields:
+- Warehouse name.
+- Alias/code.
+- Address.
+- Contact.
+- Active status.
+- Notes.
+
+Warehouse Workflow:
+1. Create warehouse.
+2. Validate unique name/code.
+3. Save.
+4. Assign users access to warehouse.
+5. Use warehouse in stock transactions.
+6. View stock separately by warehouse.
+7. Deactivate warehouse only if policy permits and stock is zero or
+   stock has been transferred/otherwise resolved.
+
+======================================================================
+6. TRANSACTION ENGINE - COMMON RULES
+======================================================================
+
+Every transaction module must use a consistent lifecycle.
+
+Common statuses:
+- Draft.
+- Submitted/Pending Approval.
+- Returned for Correction.
+- Rejected.
+- Approved/Ready to Post.
+- Posted.
+- Cancelled/Void (only according to allowed policy).
+- Reversed/Adjusted (for posted corrections).
+
+Do not allow status changes that bypass the workflow.
+
+Common transaction header fields:
+- Internal transaction ID.
+- Voucher type.
+- Voucher number.
+- Date.
+- Party/account.
+- Warehouse where relevant.
+- Reference number.
+- Narration/notes.
+- Status.
+- Created by/date.
+- Modified by/date.
+- Submitted by/date.
+- Approved by/date.
+- Posted by/date.
+- Approval notes.
+- Posting reference.
+- Sync status.
+
+Common line fields:
+- Item/account.
+- Unit.
+- Quantity.
+- Conversion.
+- Rate.
+- Discount.
+- Tax.
+- Additional charges allocation where relevant.
+- Amount.
+- Warehouse where line-level warehouse is allowed.
+- Description.
+- Tracking/batch/serial details where enabled.
+
+Common workflow:
+1. User opens voucher entry.
+2. System verifies create permission.
+3. System creates draft or temporary form state.
+4. User selects party/account and adds line items.
+5. Server validates master data, rates, stock, dates and calculations.
+6. User saves Draft or submits for approval.
+7. Draft is editable by authorized user.
+8. Submitted transaction becomes pending and is locked from creator
+   editing except through return-for-correction process.
+9. Approver reviews.
+10. Approver approves, rejects or returns.
+11. Approved transaction enters posting process.
+12. Posting is performed atomically.
+13. Stock, accounting, balances and ledgers are updated as applicable.
+14. Transaction becomes Posted.
+15. Audit and sync queue records are created.
+16. Posted transaction is immutable; correction requires reversal,
+    return, credit/debit note or adjustment.
+
+Atomic posting:
+- All posting changes succeed together or none succeed.
+- Never update stock without corresponding transaction posting.
+- Never create accounting entries partially.
+- Prevent double posting through unique posting keys/idempotency.
+- Handle concurrent requests safely.
+
+Calculations:
+- Line amount = quantity x rate, adjusted for discount and tax rules.
+- Support line discount and invoice discount as configured.
+- Support fixed and percentage discount if enabled.
+- Tax-inclusive/exclusive mode where configured.
+- Additional charges and round-off configurable.
+- Server recalculates and verifies submitted totals.
+- Decimal precision and rounding policy must be documented and consistent.
+- Currency precision and quantity precision configurable.
+- Client values must never be trusted without server validation.
+
+======================================================================
+7. SALES INVOICE / POS
+======================================================================
+
+Purpose:
+Record goods/services sold, customer receivable, payment and stock issue.
+
+Sales Invoice Fields:
+Header:
+- Voucher number.
+- Invoice date.
+- Party/customer.
+- Party address snapshot.
+- Warehouse.
+- Price category.
+- Salesperson (optional).
+- Reference/order number.
+- Due date (optional).
+- Narration.
+- Tax mode/configuration.
+- Status.
+
+Lines:
+- Item.
+- Alias/barcode.
+- Unit.
+- Quantity.
+- Rate.
+- Discount.
+- Tax category/rate.
+- Tax amount.
+- Line total.
+- Stock availability.
+- Optional batch/serial.
+
+Totals:
+- Gross subtotal.
+- Line discounts.
+- Invoice discount.
+- Tax totals.
+- Additional charges.
+- Round off.
+- Grand total.
+- Paid amount.
+- Balance due.
+
+Payment:
+- Cash.
+- Bank.
+- UPI.
+- Credit/outstanding.
+- Multiple payment splits.
+- Payment reference.
+- Amount per method.
+- Validate total payments not exceeding allowed amount unless advance
+  handling is specifically supported.
+
+Sales Entry Workflow:
+1. Open Sales Invoice/POS.
+2. Generate unique voucher number.
+3. Set date.
+4. Select party or walk-in customer.
+5. If new party is needed, quick-create and return to invoice.
+6. Select warehouse.
+7. Select price category.
+8. Search item by name, alias or barcode.
+9. Show matching item and stock.
+10. Select item.
+11. Enter quantity and unit.
+12. Load rate from selected price category.
+13. Apply permitted discount.
+14. Add line.
+15. Repeat for additional items.
+16. Remove/edit lines as permitted.
+17. Recalculate totals.
+18. Enter invoice discount/charges if enabled.
+19. Select payment methods and payment amounts.
+20. Enter narration/reference.
+21. Save Draft or Submit for Approval.
+22. Display confirmation and voucher summary.
+
+Sales Approval Workflow:
+1. Pending invoice appears in approval queue.
+2. Approver receives notification.
+3. Approver opens invoice details.
+4. Review party, items, quantity, rates, discount, stock, tax and payment.
+5. Approver can Approve, Reject or Return for Correction.
+6. Creator cannot approve own transaction unless an explicit exceptional
+   policy is configured; default is prohibited.
+7. Return requires reason.
+8. Rejection requires reason.
+9. Approval records user, timestamp and notes.
+10. Approved invoice is sent to posting engine.
+
+Sales Posting Workflow:
+1. Verify invoice has not already been posted.
+2. Revalidate item active status, warehouse, stock, date, permissions
+   and accounting configuration.
+3. Verify stock availability according to negative stock policy.
+4. Lock or safely reserve relevant stock during posting.
+5. Create stock issue ledger entries for stock items.
+6. Update warehouse stock balances.
+7. Create sales revenue accounting entry.
+8. Create tax liability entries if applicable.
+9. Create receivable entry for unpaid balance.
+10. Create cash/bank entries for payments received.
+11. Create payment allocation records.
+12. Store immutable transaction snapshots.
+13. Mark invoice Posted.
+14. Record audit log.
+15. Create BUSY sync queue entry.
+16. Return success only after posting commits.
+17. Print/share invoice after posting, or print draft clearly labeled
+    as draft if permitted.
+
+Sales Invoice Printing:
+- Company name/logo.
+- Address/contact/tax details as configured.
+- Voucher number/date.
+- Customer details.
+- Item table.
+- Quantity/unit/rate/discount.
+- Tax details.
+- Total.
+- Amount paid.
+- Balance.
+- Payment details.
+- Terms/notes.
+- Authorized signature area.
+- Draft/approved/posted status label.
+- Print and PDF must reflect transaction snapshot.
+
+Sales Edit:
+- Draft can be edited by authorized user.
+- Pending transaction cannot be edited directly; request return or cancel
+  pending according to policy.
+- Posted invoice cannot be edited or deleted.
+- Posted corrections require sales return/credit note or reversal
+  workflow.
+
+Sales Cancel:
+- Draft can be cancelled.
+- Pending cancellation may require permission or withdrawal.
+- Posted sales cannot be deleted.
+- Posted reversal must reverse stock and accounting safely, with approval
+  and audit trail.
+
+======================================================================
+8. SALES RETURN / CREDIT NOTE
+======================================================================
+
+Purpose:
+Record return of goods sold, refund or customer credit.
+
+Fields:
+- Return voucher number/date.
+- Customer.
+- Original sales voucher, optional but strongly encouraged.
+- Warehouse receiving returned goods.
+- Return reason.
+- Items, quantity, unit, rate and return amount.
+- Tax adjustment.
+- Restock condition.
+- Refund/payment/credit method.
+- Narration.
+
+Workflow:
+1. Create Sales Return.
+2. Select customer.
+3. Link original invoice where possible.
+4. Select returned items.
+5. Validate returned quantity against original sale if linked.
+6. Enter return quantity and reason.
+7. Mark goods Restockable, Damaged or Non-restockable.
+8. Calculate return value and tax adjustment.
+9. Select refund or credit adjustment.
+10. Submit for approval.
+11. Approver checks original sale and return details.
+12. Approve/reject/return for correction.
+13. On posting, increase stock only for restockable goods.
+14. Record damaged goods in damage/stock loss location or ledger.
+15. Reverse/adjust sales revenue and applicable tax.
+16. Reduce customer receivable or record refund liability/payment.
+17. Create stock and accounting ledger entries.
+18. Record audit and BUSY sync queue.
+19. Posted return cannot be edited; further correction uses adjustment.
+
+======================================================================
+9. PURCHASE INVOICE
+======================================================================
+
+Purpose:
+Record supplier purchases, inventory receipt, supplier payable and payment.
+
+Purchase Header:
+- Voucher number.
+- Date.
+- Supplier.
+- Supplier invoice number.
+- Supplier invoice date.
+- Warehouse.
+- Reference/order number.
+- Due date.
+- Narration.
+- Tax configuration.
+- Status.
+
+Purchase Lines:
+- Item.
+- Unit.
+- Quantity.
+- Purchase rate.
+- Discount.
+- Tax.
+- Additional charges allocation.
+- Line amount.
+- Batch/expiry if applicable.
+
+Totals:
+- Subtotal.
+- Discount.
+- Tax.
+- Freight/other charges.
+- Round off.
+- Grand total.
+- Paid.
+- Outstanding.
+
+Purchase Entry Workflow:
+1. Open Purchase Invoice.
+2. Generate voucher number.
+3. Enter date.
+4. Select supplier.
+5. Enter supplier invoice number/date.
+6. Select warehouse.
+7. Add items.
+8. Enter quantity.
+9. Enter purchase rate.
+10. Apply discount and tax.
+11. Add freight/charges if configured.
+12. Calculate totals.
+13. Enter payment amount/method if payment is recorded with purchase.
+14. Save draft or submit approval.
+
+Purchase Approval:
+1. Invoice appears pending.
+2. Approver reviews supplier, invoice reference, quantity, rate,
+   tax, charges, warehouse and payment.
+3. Approver approves/rejects/returns with reason.
+4. Approved transaction goes to posting.
+
+Purchase Posting:
+1. Verify not already posted.
+2. Revalidate supplier, items, units, warehouse and calculations.
+3. Create stock receipt entries.
+4. Increase warehouse balances.
+5. Create purchase cost/accounting entries.
+6. Create tax input entries where applicable.
+7. Create payable for unpaid amount.
+8. Create cash/bank entries for payments.
+9. Update payment allocation.
+10. Update costing records according to selected costing policy.
+11. Save transaction snapshots.
+12. Mark Posted.
+13. Record audit log.
+14. Add BUSY synchronization queue record.
+
+Purchase Edit/Cancel:
+- Draft editable.
+- Pending locked except return/withdraw workflow.
+- Posted cannot be edited/deleted.
+- Corrections use purchase return, debit note or authorized reversal.
+
+======================================================================
+10. PURCHASE RETURN / DEBIT NOTE
+======================================================================
+
+Workflow:
+1. Open Purchase Return.
+2. Select supplier.
+3. Link original purchase invoice.
+4. Select item and quantity.
+5. Validate return quantity against original purchase if linked.
+6. Select warehouse from which goods are returned.
+7. Enter return reason.
+8. Calculate return rate, discount, tax and total.
+9. Submit for approval.
+10. Approver reviews and decides.
+11. On posting, reduce warehouse stock.
+12. Create purchase return accounting entries.
+13. Reduce supplier payable or record supplier credit.
+14. Update stock and accounting ledgers.
+15. Record audit and sync queue.
+
+======================================================================
+11. RECEIPT VOUCHER
+======================================================================
+
+Purpose:
+Record money received from customer or other account.
+
+Fields:
+- Receipt voucher number.
+- Date.
+- Received from party/account.
+- Cash/bank receiving account.
+- Amount.
+- Payment method.
+- Transaction/reference number.
+- Narration.
+- Invoice allocation.
+- Status.
+
+Receipt Workflow:
+1. Open Receipt Voucher.
+2. Generate number.
+3. Select party/account.
+4. Select receiving cash/bank account.
+5. Enter date and amount.
+6. Select method (cash, bank, UPI, etc.).
+7. Enter reference details.
+8. Show party outstanding invoices.
+9. Allocate receipt to one or multiple invoices.
+10. Validate allocation total and amount.
+11. Save draft or submit for approval.
+12. Approver reviews.
+13. On posting:
+    - Debit cash/bank.
+    - Credit party/account as appropriate.
+    - Update invoice outstanding allocation.
+    - Update cash/bank ledger.
+    - Update party ledger.
+    - Mark Posted.
+    - Record audit.
+    - Add sync queue.
+
+Unallocated receipt:
+- If permitted, allow receipt amount not allocated to invoices.
+- Store as party advance/unallocated credit.
+- Show clearly in party ledger.
+- Allow future allocation through approved allocation workflow.
+
+======================================================================
+12. PAYMENT VOUCHER
+======================================================================
+
+Purpose:
+Record money paid to supplier, party or expense account.
+
+Fields:
+- Voucher number/date.
+- Paid to party/account.
+- Paying cash/bank account.
+- Amount.
+- Payment method.
+- Reference number.
+- Narration.
+- Invoice allocation.
+- Status.
+
+Payment Workflow:
+1. Open Payment Voucher.
+2. Generate number.
+3. Select payee/account.
+4. Select cash/bank account.
+5. Enter amount.
+6. Select payment method.
+7. Enter reference.
+8. Display outstanding bills if party selected.
+9. Allocate amount to bills.
+10. Validate total.
+11. Save draft or submit approval.
+12. Approver reviews.
+13. On posting:
+    - Debit payable/expense/selected account.
+    - Credit cash/bank.
+    - Update bill allocation.
+    - Update balances.
+    - Mark Posted.
+    - Audit log.
+    - Sync queue.
+
+======================================================================
+13. CONTRA VOUCHER
+======================================================================
+
+Purpose:
+Record transfers between cash and bank accounts.
+
+Fields:
+- Voucher number/date.
+- From account.
+- To account.
+- Amount.
+- Reference.
+- Narration.
+- Status.
+
+Workflow:
+1. Open Contra.
+2. Select source cash/bank account.
+3. Select destination cash/bank account.
+4. Enter amount.
+5. Enter reference/narration.
+6. Validate accounts differ and amount is positive.
+7. Submit approval.
+8. Approver reviews.
+9. On posting:
+   - Debit destination account.
+   - Credit source account.
+   - Update account ledgers.
+   - Mark Posted.
+   - Audit and sync.
+
+======================================================================
+14. JOURNAL VOUCHER
+======================================================================
+
+Purpose:
+Record manual accounting entries that are not represented by other
+voucher types.
+
+Fields:
+- Voucher number/date.
+- Narration.
+- Multiple debit/credit lines.
+- Account.
+- Amount.
+- Cost center/warehouse reference if supported.
+- Reference.
+- Status.
+
+Journal Workflow:
+1. Open Journal Voucher.
+2. Generate number/date.
+3. Enter narration.
+4. Add debit and credit lines.
+5. Select accounts.
+6. Enter amounts.
+7. Validate total debit equals total credit.
+8. Prevent inappropriate cash/bank postings if policy requires those
+   to use Receipt/Payment/Contra.
+9. Save draft or submit approval.
+10. Approver checks accounts and values.
+11. On posting:
+    - Create balanced journal entries.
+    - Update account ledger.
+    - Mark Posted.
+    - Record audit and sync.
+
+======================================================================
+15. STOCK MANAGEMENT
+======================================================================
+
+Inventory must be maintained separately by warehouse and item.
+
+15.1 Stock Balance
+- Item.
+- Warehouse.
+- Opening quantity.
+- Receipts.
+- Issues.
+- Transfers in.
+- Transfers out.
+- Sales returns.
+- Purchase returns.
+- Adjustments.
+- Stock loss.
+- Closing quantity.
+- Stock valuation.
+
+15.2 Stock Ledger
+Each movement must include:
+- Date/time.
+- Item.
+- Warehouse.
+- Voucher type/number.
+- Reference.
+- Movement direction.
+- Quantity.
+- Unit.
+- Base-unit quantity.
+- Rate/value where applicable.
+- Balance after movement.
+- User/posting reference.
+
+15.3 Stock Overview
+- Search/filter items.
+- Filter warehouse.
+- Show current quantity.
+- Show reserved quantity if implemented.
+- Show available quantity.
+- Show minimum/reorder level.
+- Show stock value.
+- Low-stock and zero-stock status.
+- Click item to open ledger.
+- Click warehouse to drill down.
+
+15.4 Stock Availability
+Available stock is calculated from posted stock movements and any
+reservation mechanism that is implemented.
+- Draft sales do not reduce stock.
+- Pending approval sales do not reduce stock.
+- Posted sales reduce stock.
+- Draft/pending purchases do not increase stock.
+- Posted purchases increase stock.
+- Returns and adjustments follow their posting rules.
+- Transfers must not create or destroy stock overall.
+
+15.5 Negative Stock Policy
+- Configurable allow/disallow.
+- Default should disallow negative stock.
+- Validate at posting time, not only invoice entry.
+- If multiple users transact concurrently, posting must lock or safely
+  validate stock to prevent overselling.
+- If negative stock is permitted, display warnings and report it.
+
+15.6 Stock Valuation
+- Define valuation method before implementation.
+- Recommended configurable method: Weighted Average Cost, with future
+  support for FIFO if required.
+- Stock value must be calculated consistently.
+- Historical posted valuation should not be silently recalculated.
+- Document treatment of freight and landed costs.
+- Non-stock/service items do not affect stock valuation.
+
+======================================================================
+16. STOCK TRANSFER
+======================================================================
+
+Purpose:
+Move inventory between warehouses without changing total company stock.
+
+Fields:
+- Transfer number/date.
+- Source warehouse.
+- Destination warehouse.
+- Item lines.
+- Quantity.
+- Unit.
+- Narration.
+- Status.
+
+Workflow:
+1. Create transfer.
+2. Select source and destination warehouses.
+3. Ensure warehouses are different.
+4. Add items.
+5. Validate source stock.
+6. Submit for approval.
+7. Approver reviews.
+8. On posting:
+   - Issue quantity from source.
+   - Receive quantity at destination.
+   - Create linked stock ledger entries.
+   - Preserve valuation.
+   - Total stock across warehouses remains unchanged.
+   - Mark Posted.
+   - Audit and sync queue.
+
+If future transit workflow is implemented:
+- Transfer may have In Transit status.
+- Dispatch decreases source stock and increases transit stock.
+- Receipt increases destination stock and decreases transit stock.
+- Partial receipt and discrepancy handling must be explicit.
+Do not implement a transit state partially or ambiguously.
+
+======================================================================
+17. STOCK ADJUSTMENT
+======================================================================
+
+Purpose:
+Correct stock for approved reasons such as count variance or operational
+correction.
+
+Fields:
+- Adjustment voucher/date.
+- Warehouse.
+- Item.
+- System quantity.
+- Actual quantity or adjustment quantity.
+- Adjustment direction.
+- Rate/value.
+- Reason code.
+- Narration.
+- Supporting evidence optional.
+- Status.
+
+Workflow:
+1. Open adjustment.
+2. Select warehouse.
+3. Select item.
+4. Load system quantity.
+5. Enter actual quantity or adjustment amount.
+6. Calculate variance.
+7. Select reason.
+8. Submit approval.
+9. Approver checks.
+10. On posting:
+    - Create stock adjustment ledger movement.
+    - Update stock balance.
+    - Create accounting impact according to adjustment reason.
+    - Mark Posted.
+    - Audit and sync.
+
+Reasons should be configurable, such as:
+- Count correction.
+- Opening correction (restricted).
+- Found stock.
+- Internal use.
+- Other authorized reason.
+
+======================================================================
+18. STOCK COUNT / PHYSICAL INVENTORY
+======================================================================
+
+Purpose:
+Compare actual physical stock with system stock.
+
+Fields:
+- Count session number.
+- Date.
+- Warehouse.
+- Selected items/group or full warehouse.
+- System quantity snapshot.
+- Counted quantity.
+- Variance.
+- Counted by.
+- Notes.
+- Status.
+
+Workflow:
+1. Create count session.
+2. Select warehouse.
+3. Select scope: all items, group or selected items.
+4. System records stock snapshot/time.
+5. Count team enters physical quantities.
+6. Allow recount/review if configured.
+7. Calculate variance.
+8. Review differences.
+9. Submit count session.
+10. Approver reviews variances.
+11. Approved count generates adjustment voucher(s).
+12. Adjustment voucher posts through stock adjustment workflow.
+13. Count session is closed and retained for audit.
+
+Do not directly overwrite stock balance from a count screen.
+Stock changes must be recorded through ledger-based adjustment.
+
+======================================================================
+19. STOCK LOSS / DAMAGE
+======================================================================
+
+Purpose:
+Record inventory lost, damaged, expired or otherwise unavailable.
+
+Fields:
+- Loss voucher/date.
+- Warehouse.
+- Item.
+- Quantity.
+- Reason.
+- Condition.
+- Batch/expiry if tracked.
+- Value.
+- Narration.
+- Evidence optional.
+- Status.
+
+Workflow:
+1. Create stock loss record.
+2. Select warehouse and item.
+3. Enter quantity.
+4. Validate stock.
+5. Enter reason and details.
+6. Calculate value.
+7. Submit for approval.
+8. Approver verifies.
+9. On posting:
+   - Reduce available stock.
+   - Record loss movement.
+   - Create accounting loss/damage entry as configured.
+   - Mark Posted.
+   - Audit and sync.
+
+======================================================================
+20. BATCH / LOT / SERIAL TRACKING
+======================================================================
+
+If enabled for item:
+- Batch/lot number.
+- Receipt date.
+- Expiry date.
+- Quantity received.
+- Remaining quantity.
+- Cost.
+- Warehouse.
+- Supplier reference.
+- Batch status.
+
+Workflow:
+1. Batch is created during purchase receipt or authorized stock receipt.
+2. Batch quantity is increased by posted receipt.
+3. Sales/issue may require batch selection.
+4. Batch quantity decreases on posted issue.
+5. Returns may restore original batch or create return batch based
+   on configuration.
+6. Expired batches are flagged.
+7. Reports show batch quantities and expiry.
+8. Batch deletion prohibited once used in posted transactions.
+
+Serial tracking if enabled:
+- Unique serial number per item.
+- Serial received and issued history.
+- Prevent duplicate serial assignment.
+- Validate serial availability before posting.
+
+======================================================================
+21. OUTSTANDING MANAGEMENT & ALLOCATION
+======================================================================
+
+Party balances must derive from posted accounting entries.
+
+Invoice outstanding:
+- Invoice total.
+- Payments allocated.
+- Credit notes/returns allocated.
+- Remaining due.
+- Due date.
+- Aging bucket.
+
+Aging categories configurable, e.g.:
+- Not due.
+- 1-30 days.
+- 31-60 days.
+- 61-90 days.
+- 90+ days.
+
+Allocation Workflow:
+1. Open receipt/payment or allocation screen.
+2. Select party.
+3. Load open invoices/bills.
+4. Select one or more invoices.
+5. Enter allocation amounts.
+6. Validate amount does not exceed available receipt/payment or open
+   balance unless advance/unallocated policy allows.
+7. Save allocation.
+8. Update outstanding derived balance.
+9. Maintain allocation history.
+10. Allow authorized reallocation with audit trail.
+
+Do not use a manually edited party balance as the source of truth.
+Outstanding must be calculated from posted entries and allocations.
+
+======================================================================
+22. CHART OF ACCOUNTS
+======================================================================
+
+Account fields:
+- Account name.
+- Alias/code.
+- Parent group.
+- Account nature/type.
+- Opening balance.
+- Debit/credit opening direction.
+- Control account flag.
+- Cash/bank account flag.
+- Active status.
+- Description.
+
+Requirements:
+- Hierarchical groups/accounts if configured.
+- Validate unique account code/name according to policy.
+- Prevent deleting accounts used in transactions.
+- Restrict edits to control accounts.
+- Account ledger drilldown.
+- Opening balances through controlled opening process.
+- Financial reports derive from posted ledger entries.
+
+======================================================================
+23. ACCOUNTING ENGINE
+======================================================================
+
+The accounting engine must create balanced entries for posted
+transactions.
+
+23.1 Double Entry
+- Each posted accounting transaction must balance.
+- Total debits equal total credits.
+- Entries are generated from transaction configuration.
+- Posting must fail if entries are unbalanced.
+- Journal entries are immutable after posting except controlled reversal.
+
+23.2 Default Posting Concepts (configurable)
+
+Sales:
+- Debit Cash/Bank for paid amount.
+- Debit Receivable for unpaid amount.
+- Credit Sales Revenue.
+- Credit Tax Payable where applicable.
+- Discounts and charges use configured accounts.
+
+Purchase:
+- Debit Purchase/Inventory/Expense as configured.
+- Debit Tax Input where applicable.
+- Credit Cash/Bank for paid amount.
+- Credit Payable for unpaid amount.
+
+Receipt:
+- Debit Cash/Bank.
+- Credit Customer Receivable or other selected account.
+
+Payment:
+- Debit Supplier Payable or expense/account.
+- Credit Cash/Bank.
+
+Contra:
+- Debit destination cash/bank.
+- Credit source cash/bank.
+
+Journal:
+- User-selected debit/credit accounts.
+- Must balance.
+
+Sales Return:
+- Debit Sales Return/Revenue adjustment.
+- Debit tax adjustment as appropriate.
+- Credit Cash/Bank or Customer Receivable/Credit balance as applicable.
+
+Purchase Return:
+- Credit Purchase Return/Inventory adjustment as configured.
+- Adjust input tax.
+- Debit Supplier Payable or recoverable balance.
+
+Stock Loss:
+- Debit stock loss/damage expense.
+- Credit inventory account as configured.
+
+Stock Adjustment:
+- Accounting impact depends on increase/decrease and adjustment reason.
+
+23.3 Ledger Integrity
+- Account ledger is generated from posted entries.
+- Posted entries must not be deleted.
+- Reversal entries must link to original entries.
+- Every ledger entry must reference its source voucher.
+- Opening balances must be controlled.
+- Trial balance must balance.
+- Period locks must be enforced.
+
+======================================================================
+24. APPROVAL CENTER
+======================================================================
+
+Approval Center is a dedicated module for reviewing submitted
+transactions.
+
+24.1 Queue
+Display:
+- Voucher number.
+- Transaction type.
+- Date.
+- Party.
+- Warehouse.
+- Amount.
+- Creator.
+- Submitted date/time.
+- Pending duration.
+- Status.
+
+Filters:
+- Voucher type.
+- Creator.
+- Date range.
+- Warehouse.
+- Amount.
+- Pending/returned/rejected/approved.
+- Search voucher/party.
+
+24.2 Approval Detail
+Show complete transaction:
+- Header.
+- Party and contact.
+- Warehouse.
+- Item lines.
+- Quantity and stock availability.
+- Rate and discounts.
+- Tax and totals.
+- Payment information.
+- Narration.
+- Supporting files if permitted.
+- Creator and transaction history.
+- Prior versions/changes where applicable.
+
+24.3 Actions
+- Approve.
+- Reject.
+- Return for Correction.
+- Add approval note.
+
+24.4 Approval Workflow
+1. Transaction submitted.
+2. System determines eligible approvers.
+3. Transaction enters pending queue.
+4. Notifications generated.
+5. Approver opens details.
+6. Approver reviews.
+7. Approver approves/rejects/returns.
+8. Reason required for rejection and return.
+9. System records action, user and timestamp.
+10. Approved transaction enters posting queue.
+11. Posting engine posts.
+12. Approval status and posting status are clearly distinguished.
+
+24.5 Approval Controls
+- Creator cannot approve own transaction by default.
+- Approval permissions are server enforced.
+- No silent approval.
+- No approval without review action.
+- Prevent duplicate approval/posting.
+- If posting fails, transaction remains approved but posting-failed
+  status is clearly shown and can be retried by authorized staff.
+- Failed posting must not partially update balances.
+
+======================================================================
+25. REPORTING MODULE
+======================================================================
+
+All reports must be based on database records and posting status.
+Report access must respect permissions and warehouse restrictions.
+
+Common report features:
+- Date range.
+- Warehouse.
+- Party.
+- Item.
+- Group/category.
+- Voucher type.
+- Status.
+- Search.
+- Sort.
+- Pagination.
+- Drilldown.
+- Export CSV/Excel.
+- PDF.
+- Print.
+- Clear filters.
+- Saved filters if feasible.
+
+25.1 Sales Reports
+- Sales Register.
+- Sales Summary.
+- Item-wise Sales.
+- Party-wise Sales.
+- Salesperson-wise Sales.
+- Daily/Monthly Sales.
+- Sales Return Register.
+- Discount Report.
+- Tax Report.
+- Profit/Margin report if cost data is reliable.
+
+25.2 Purchase Reports
+- Purchase Register.
+- Purchase Summary.
+- Item-wise Purchase.
+- Supplier-wise Purchase.
+- Purchase Return Register.
+- Tax Input Report.
+- Purchase price history.
+
+25.3 Inventory Reports
+- Stock Summary.
+- Warehouse-wise Stock.
+- Stock Ledger.
+- Stock Valuation.
+- Stock Movement.
+- Low Stock.
+- Out of Stock.
+- Negative Stock.
+- Stock Transfer Register.
+- Stock Adjustment Register.
+- Stock Loss Register.
+- Physical Stock Variance.
+- Batch/Expiry Report if tracking enabled.
+
+25.4 Party Reports
+- Party List.
+- Party Ledger.
+- Receivables.
+- Payables.
+- Outstanding Bills.
+- Aging Report.
+- Receipt Register.
+- Payment Register.
+
+25.5 Accounting Reports
+- Day Book.
+- Cash Book.
+- Bank Book.
+- Account Ledger.
+- Trial Balance.
+- Profit & Loss.
+- Balance Sheet.
+- Journal Register.
+- Contra Register.
+
+25.6 Report Drilldown
+- Click summary amount to open supporting detail.
+- Click voucher number to open voucher.
+- Drilldown must retain filters where possible.
+- Reports must not count drafts or pending transactions in posted
+  financial/stock totals.
+- Pending reports may display them separately.
+
+======================================================================
+26. BUSY ACCOUNTING SYNCHRONIZATION
+======================================================================
+
+Purpose:
+Synchronize approved and posted cloud transactions with BUSY Accounting
+using a configured integration method.
+
+Do not assume a BUSY API exists until the supported integration method
+has been verified. The implementation must use an approved, documented
+connection mechanism.
+
+26.1 Sync Configuration
+- Connection/integration settings.
+- Company mapping.
+- Account mapping.
+- Item mapping.
+- Party mapping.
+- Warehouse mapping if supported.
+- Tax mapping.
+- Voucher mapping.
+- Schedule.
+- Enabled/disabled status.
+- Test connection.
+- Access credentials stored securely.
+
+26.2 Sync Queue
+Each sync record:
+- Source transaction ID.
+- Voucher type.
+- Voucher number.
+- Posting date.
+- Payload/reference.
+- Attempt count.
+- Created time.
+- Last attempt.
+- Status.
+- Error details.
+- BUSY-side reference if returned.
+- Retry eligibility.
+
+Statuses:
+- Waiting.
+- Processing.
+- Synced.
+- Failed.
+- Retry Scheduled.
+- Skipped/Cancelled (with reason).
+
+26.3 Scheduled Sync Workflow
+1. Scheduler starts at configured time/interval.
+2. Select eligible unsynchronized posted transactions.
+3. Validate mapping.
+4. Validate required master data.
+5. Prepare payload.
+6. Send using configured integration.
+7. Record response.
+8. Mark success and store BUSY reference.
+9. On failure, record error and attempt.
+10. Retry according to backoff policy.
+11. Notify authorized user if failure persists.
+12. Never duplicate a voucher on retry.
+13. Provide manual retry.
+14. Maintain sync audit history.
+
+26.4 Sync Dashboard
+- Last successful synchronization.
+- Next scheduled sync.
+- Waiting records.
+- Processing.
+- Synced.
+- Failed.
+- Retry.
+- Error log.
+- Filter by date/voucher.
+- Open original cloud transaction.
+
+26.5 Reconciliation
+- Compare cloud posted transactions against BUSY-synchronized records.
+- Identify missing, duplicate, failed or mismatched records.
+- Provide report and corrective actions.
+- Never silently discard a mismatch.
+
+======================================================================
+27. USER MANAGEMENT & ROLE PERMISSIONS
+======================================================================
+
+Initial roles may include:
+- Owner.
+- Administrator.
+- Manager.
+- Accountant.
+- Cashier.
+- Sales Staff.
+- Inventory Staff.
+
+Roles are templates. Permissions should be configurable.
+
+Permission dimensions:
+- Module access.
+- View.
+- Create.
+- Edit.
+- Delete/cancel draft.
+- Submit.
+- Approve.
+- Post (if separate).
+- Print.
+- Export.
+- View rates/cost.
+- View financial reports.
+- Manage users.
+- Manage settings.
+- Sync/retry.
+- Warehouse scope.
+
+User Workflow:
+1. Admin opens User Management.
+2. Create user.
+3. Enter name/login/contact.
+4. Set initial password or invite/reset workflow.
+5. Assign role.
+6. Configure additional permissions if needed.
+7. Assign warehouses.
+8. Activate account.
+9. User logs in.
+10. System loads permitted modules/actions/warehouse scope.
+
+Permission Enforcement:
+- UI must hide or disable unauthorized controls.
+- Backend must independently enforce permissions.
+- User cannot access records from unauthorized warehouse.
+- Export must enforce the same access rules.
+- Approval permissions must be separate from transaction creation.
+- Sensitive cost/profit information may be restricted.
+
+======================================================================
+28. AUDIT LOG
+======================================================================
+
+Record audit events for:
+- Login/logout and security events.
+- Master creation/edit/deactivation.
+- Voucher creation/edit.
+- Submission.
+- Approval/rejection/return.
+- Posting.
+- Cancellation.
+- Reversal.
+- Stock adjustment.
+- Permission changes.
+- Settings changes.
+- Sync attempts and results.
+- Data exports where considered sensitive.
+
+Audit record:
+- Event.
+- Entity type.
+- Entity ID.
+- User.
+- Timestamp.
+- Action.
+- Before/after data where appropriate.
+- Reason.
+- IP/session metadata where appropriate and lawful.
+
+Audit logs must be read-only for normal users and must not be
+physically deleted through the UI.
+
+======================================================================
+29. FILES, ATTACHMENTS AND DOCUMENTS
+======================================================================
+
+If attachment functionality is enabled:
+- Allow supported file types only.
+- Validate file size.
+- Scan/validate uploads where possible.
+- Store file metadata.
+- Associate files with transaction/party/item.
+- Control view/download access by permissions.
+- Record uploader and timestamp.
+- Do not expose private file paths.
+- Allow invoice attachments such as supplier invoice photos, receipts,
+  damage evidence or supporting documents.
+- Ensure attachments remain linked to historical records.
+
+======================================================================
+30. DATABASE REQUIREMENTS
+======================================================================
+
+Use PostgreSQL.
+
+Design normalized tables for:
+- Users.
+- Roles.
+- Permissions.
+- User-role mapping.
+- Role-permission mapping.
+- Warehouse access.
+- Company/settings.
+- Financial years.
+- Voucher numbering.
+- Parties.
+- Party groups.
+- Items.
+- Item groups.
+- Units.
+- Price categories.
+- Warehouses.
+- Accounts.
+- Tax configurations.
+- Voucher headers.
+- Voucher lines.
+- Voucher payment splits.
+- Voucher allocations.
+- Approval records/history.
+- Stock ledger.
+- Stock balances.
+- Stock batches/serials where enabled.
+- Stock transfers and lines.
+- Stock counts and lines.
+- Stock loss events and lines.
+- Stock adjustments.
+- Accounting ledger entries.
+- Sync queue.
+- Sync logs.
+- Audit logs.
+- Notifications.
+- Attachments.
+
+Database Rules:
+- Primary keys.
+- Foreign keys.
+- Unique constraints.
+- Indexes for search and common reports.
+- Proper decimal/numeric types for money and quantities.
+- Avoid floating-point monetary calculations.
+- Timestamps.
+- Soft-delete/deactivation for masters where appropriate.
+- Posted transaction immutability.
+- Transactional posting.
+- Idempotency constraints.
+- Referential integrity.
+- Migration system.
+- Seed only required system configuration.
+- No production sample/demo transactions unless separately marked.
+
+30.1 Ledger-First Integrity
+- Stock balance must reconcile to stock ledger movements.
+- Account balances must reconcile to accounting ledger.
+- Party outstanding must reconcile to ledger and allocations.
+- Posted voucher totals must reconcile to posting entries.
+- Dashboard/report totals must derive from posted data.
+- If balance cache tables are used, they must be rebuildable from ledgers.
+- Provide reconciliation/diagnostic processes.
+
+======================================================================
+31. API AND BACKEND REQUIREMENTS
+======================================================================
+
+- Use structured REST API or documented equivalent.
+- Authentication middleware.
+- Authorization middleware.
+- Request validation.
+- Consistent response format.
+- Pagination and filtering.
+- Server-side calculations.
+- Database transactions for posting.
+- Error handling.
+- Logging.
+- API versioning strategy.
+- Rate limiting where appropriate.
+- Idempotency for posting and retry-sensitive endpoints.
+- Avoid exposing internal stack traces to users.
+- Validate date/period, warehouse, stock and permission at server.
+
+Backend must implement business logic. Frontend must not be trusted as
+the source of stock, accounting, permission or total calculations.
+
+======================================================================
+32. BACKUP, RECOVERY AND SYSTEM ADMINISTRATION
+======================================================================
+
+- Automated database backup schedule.
+- Retention policy.
+- Backup encryption where appropriate.
+- Restore procedure.
+- Periodic restore testing.
+- Error/health monitoring.
+- Database migration logs.
+- System logs.
+- Application version.
+- Maintenance mode.
+- Safe deployment/rollback procedure.
+- Alert for backup failures.
+- Recovery objective to be defined before production launch.
+
+======================================================================
+33. PERFORMANCE AND RELIABILITY
+======================================================================
+
+- Paginate large lists.
+- Index common search fields.
+- Avoid loading all stock/items/transactions at once.
+- Use efficient reporting queries.
+- Use background jobs for sync, exports and long-running tasks.
+- Display progress and retry options.
+- Prevent duplicate submissions.
+- Handle concurrent users.
+- Posting must be atomic.
+- Ensure stock concurrency control.
+- Cache only data that can safely be refreshed.
+- Keep audit records.
+- Provide monitoring for failed jobs and sync tasks.
+
+======================================================================
+34. TRANSACTION STATUS DEFINITIONS
+======================================================================
+
+DRAFT:
+- Created but not submitted.
+- Editable by authorized creator.
+- No stock/accounting effect.
+
+PENDING:
+- Submitted for approval.
+- Locked against direct editing.
+- No stock/accounting effect.
+
+RETURNED:
+- Sent back for correction.
+- Creator can edit and resubmit.
+- No stock/accounting effect.
+
+REJECTED:
+- Rejected by approver.
+- No posting.
+- Retained for audit.
+
+APPROVED:
+- Approved.
+- Awaiting posting or posting process.
+- No balances change until posting completes.
+
+POSTED:
+- Posting completed.
+- Stock/accounting effects are committed.
+- Immutable.
+
+POSTING FAILED:
+- Approval may remain valid.
+- Posting did not complete.
+- No partial effects allowed.
+- Authorized retry permitted.
+
+CANCELLED:
+- Cancelled before posting according to policy.
+- Retained in history.
+- No stock/accounting effect.
+
+REVERSED:
+- Original posted transaction has a linked reversal.
+- Original is retained.
+- Net ledger effect reflects reversal.
+
+======================================================================
+35. COMMON VALIDATION RULES
+======================================================================
+
+- Required fields cannot be blank.
+- Voucher number must be unique.
+- Transaction date must be valid and in permitted period.
+- Party must be active unless exception allowed.
+- Item must be active unless exception allowed.
+- Warehouse must be active and accessible.
+- Quantity must be positive for normal lines.
+- Rate must be valid.
+- Conversion factor must be valid.
+- Discount cannot exceed configured limits.
+- Tax must follow configuration.
+- Payment amounts must be valid.
+- Debit and credit journal totals must balance.
+- Transfer source and destination must differ.
+- Stock must be available when negative stock is disallowed.
+- Return quantity must not exceed eligible original quantity where linked.
+- Allocation cannot exceed available receipt/payment or open amount
+  except allowed advance/unallocated scenarios.
+- Posted voucher cannot be deleted or edited.
+- Duplicate posting must be prevented.
+- User permissions must be verified on server.
+- Any override must require permission, reason and audit entry.
+
+======================================================================
+36. COMPLETE TRANSACTION LIFECYCLE
+======================================================================
+
+The following is the standard lifecycle for all approval-controlled
+transactions:
+
+CREATE
+  |
+  v
+DRAFT
+  |---- Edit
+  |---- Save
+  |---- Cancel
+  |
+  v
+SUBMIT FOR APPROVAL
+  |
+  v
+PENDING
+  |---- Reject ------> REJECTED
+  |                     (No ledger/stock impact)
+  |
+  |---- Return ------> RETURNED
+  |                     |
+  |                     v
+  |                 Edit & Resubmit
+  |
+  v
+APPROVED
+  |
+  v
+POSTING ENGINE
+  |---- Failure ------> POSTING FAILED
+  |                    Retry after correction
+  |
+  v
+POSTED
+  |
+  v
+STOCK LEDGER + ACCOUNTING LEDGER + PARTY BALANCE
++ CASH/BANK + AUDIT + SYNC QUEUE
+
+Posted corrections:
+POSTED TRANSACTION
+  |
+  v
+RETURN / REVERSAL / CREDIT NOTE / DEBIT NOTE / ADJUSTMENT
+  |
+  v
+NEW APPROVAL
+  |
+  v
+POST CORRECTION
+(Original transaction remains preserved)
+
+
+======================================================================
+37. MODULE-BY-MODULE USER WORKFLOW SUMMARY
+======================================================================
+
+LOGIN:
+Authenticate -> Permission check -> Dashboard.
+
+PARTY:
+Search -> Create/Edit -> Validate -> Save -> Ledger/Transactions.
+
+ITEM:
+Search -> Create/Edit -> Units/Pricing/Tax/Stock setup -> Save.
+
+SALES:
+Party -> Warehouse -> Items -> Quantity/Rate/Discount/Tax -> Payment
+-> Draft/Submit -> Approval -> Posting -> Stock issue -> Accounts
+-> Invoice -> Sync.
+
+SALES RETURN:
+Original sale -> Return items -> Condition -> Refund/Credit
+-> Approval -> Stock receipt (restockable) -> Accounts -> Sync.
+
+PURCHASE:
+Supplier -> Supplier invoice -> Warehouse -> Items -> Rates/Tax/Charges
+-> Payment -> Draft/Submit -> Approval -> Posting -> Stock receipt
+-> Accounts -> Sync.
+
+PURCHASE RETURN:
+Original purchase -> Items/Qty -> Reason -> Approval -> Stock issue
+-> Supplier adjustment -> Accounts -> Sync.
+
+RECEIPT:
+Party -> Cash/Bank -> Amount -> Invoice allocation -> Approval
+-> Posting -> Cash/Bank increase -> Receivable decrease -> Sync.
+
+PAYMENT:
+Party/Account -> Cash/Bank -> Amount -> Bill allocation -> Approval
+-> Posting -> Cash/Bank decrease -> Payable decrease -> Sync.
+
+CONTRA:
+Source account -> Destination account -> Amount -> Approval
+-> Posting -> Account balances updated -> Sync.
+
+JOURNAL:
+Accounts -> Debit/Credit lines -> Validate balance -> Approval
+-> Posting -> General Ledger -> Sync.
+
+TRANSFER:
+Source warehouse -> Destination warehouse -> Items/Qty -> Approval
+-> Posting -> Source decreases -> Destination increases -> Sync.
+
+ADJUSTMENT:
+Warehouse -> Item -> Actual/Variance -> Reason -> Approval
+-> Posting -> Stock updated -> Accounting impact -> Sync.
+
+STOCK COUNT:
+Warehouse -> Snapshot -> Count -> Variance -> Review -> Approval
+-> Adjustment voucher -> Posting -> Ledger updated.
+
+STOCK LOSS:
+Warehouse -> Item/Qty -> Reason -> Approval -> Posting
+-> Stock decreases -> Loss account -> Sync.
+
+REPORT:
+Report -> Filters -> Generate -> Results -> Drilldown -> Export/Print.
+
+APPROVAL:
+Queue -> Review -> Approve/Reject/Return -> Posting process
+-> Audit record.
+
+BUSY SYNC:
+Queue -> Mapping validation -> Send -> Success/Error
+-> Retry -> Reconciliation.
+
+USER MANAGEMENT:
+Create user -> Role -> Permissions -> Warehouses -> Activate
+-> User login -> Authorized access.
+
+======================================================================
+38. IMPLEMENTATION PHASES
+======================================================================
+
+PHASE 1 - FOUNDATION
+- Project setup.
+- Database setup.
+- Login/security.
+- User/roles/permissions.
+- Company settings.
+- UI layout.
+- Sidebar/navigation.
+- Audit infrastructure.
+- Financial year and numbering.
+
+PHASE 2 - MASTERS
+- Party master.
+- Party groups.
+- Item master.
+- Item groups.
+- Units.
+- Price categories.
+- Warehouses.
+- Chart of accounts.
+
+PHASE 3 - TRANSACTIONS
+- Sales.
+- Purchase.
+- Sales return.
+- Purchase return.
+- Receipts.
+- Payments.
+- Contra.
+- Journal.
+
+PHASE 4 - APPROVAL & POSTING
+- Approval center.
+- Approval history.
+- Posting engine.
+- Stock ledger.
+- Accounting ledger.
+- Party balances.
+- Cash/bank balances.
+- Reversal and correction policies.
+
+PHASE 5 - INVENTORY
+- Stock overview.
+- Stock ledger.
+- Transfers.
+- Adjustments.
+- Stock count.
+- Stock loss.
+- Valuation.
+- Batch/serial if required.
+
+PHASE 6 - REPORTS
+- Sales.
+- Purchase.
+- Stock.
+- Party.
+- Accounting.
+- Outstanding.
+- Drilldowns and exports.
+
+PHASE 7 - BUSY INTEGRATION
+- Integration feasibility and method verification.
+- Mapping.
+- Sync queue.
+- Scheduled sync.
+- Retry/error management.
+- Reconciliation.
+
+PHASE 8 - HARDENING & LAUNCH
+- Security review.
+- Permission testing.
+- Accounting verification.
+- Inventory reconciliation.
+- Concurrent user testing.
+- Backup/restore testing.
+- Performance testing.
+- Deployment.
+- Monitoring.
+
+======================================================================
+39. ACCEPTANCE TESTS / DEFINITION OF DONE
+======================================================================
+
+The application is not considered complete unless:
+
+1. Users can securely login/logout.
+2. Roles and permissions work in UI and backend.
+3. Warehouse access restrictions work.
+4. Masters can be created, searched, edited and deactivated.
+5. Duplicate masters are appropriately warned/prevented.
+6. Voucher numbers are unique under concurrent use.
+7. Draft transactions do not affect stock/accounts.
+8. Pending transactions do not affect stock/accounts.
+9. Approval workflow is functional.
+10. Creator self-approval is blocked by default.
+11. Approved vouchers post atomically.
+12. Posted vouchers cannot be edited/deleted directly.
+13. Sales correctly decrease stock.
+14. Purchases correctly increase stock.
+15. Returns correctly adjust stock and accounts.
+16. Receipts correctly update cash/bank and receivables.
+17. Payments correctly update cash/bank and payables.
+18. Contra updates both accounts correctly.
+19. Journals balance.
+20. Transfers preserve total stock and correctly change warehouse stock.
+21. Adjustments and losses create ledger movements.
+22. Stock balances reconcile to stock ledger.
+23. Accounting balances reconcile to accounting ledger.
+24. Party outstanding reconciles to accounting entries/allocations.
+25. Reports correctly filter and drill down.
+26. Export respects user permissions.
+27. Sync queue does not duplicate vouchers.
+28. Sync failures are visible and retryable.
+29. Audit history is available.
+30. Backup and restore procedures are tested.
+31. UI is responsive and usable.
+32. All buttons and controls perform their stated actions.
+33. No fake/static dashboard values remain in production.
+34. Error handling does not silently lose data.
+35. All critical workflows have automated tests.
+
+======================================================================
+40. DEVELOPMENT INSTRUCTIONS
+======================================================================
+
+Build the application incrementally, module by module, but maintain a
+single consistent architecture.
+
+Do not:
+- Build only static screens.
+- Use hardcoded dashboard numbers.
+- Simulate approvals without database persistence.
+- Change stock directly without ledger entries.
+- Change party balances directly without accounting entries.
+- Allow duplicate posting.
+- Allow deletion of posted vouchers.
+- Trust frontend calculations.
+- Ignore failed synchronization.
+- Bypass permissions in backend.
+- Implement incomplete accounting logic behind a finished-looking UI.
+
+For each module, complete all of the following:
+1. UI.
+2. Database schema/migrations.
+3. API/backend.
+4. Validation.
+5. Permission enforcement.
+6. Workflow.
+7. Audit log.
+8. Reports/ledger integration.
+9. Error handling.
+10. Tests.
+
+Use reusable components and services.
+Use transactional database operations for posting.
+Keep business rules documented.
+Maintain a development checklist and identify incomplete features honestly.
+Do not mark a module complete until its workflow and acceptance tests pass.
+
+======================================================================
+END OF MASTER SOFTWARE REQUIREMENTS SPECIFICATION
+======================================================================

@@ -585,7 +585,7 @@ model Item {
   name                                 String                @db.VarChar(255)
   alias                                String?               @db.VarChar(255)
   description                          String?
-  item_type                            String?               @default("PRODUCT") @db.VarChar(20)
+  item_type                            String?               @default("STOCK") @db.VarChar(20)
   is_batch_tracked                     Boolean?              @default(false)
   is_serial_tracked                    Boolean?              @default(false)
   has_expiry                           Boolean?              @default(false)

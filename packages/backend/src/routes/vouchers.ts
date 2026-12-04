@@ -321,40 +321,62 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
     const allowNegativeStock = companySettings?.allow_negative_stock ?? false;
 
     for (const line of lines) {
-      if (line.item_id && line.warehouse_id && line.quantity) {
-        const qty = new Prisma.Decimal(line.quantity);
-
-        // Check stock balance - use batch_number not batch_id
-        const stockBalance = await tx.stockBalance.findFirst({
-          where: {
-            company_id: companyId,
-            item_id: line.item_id,
-            warehouse_id: line.warehouse_id,
-            batch_number: line.batch_id || null,
-          },
+      // Whenever a line contains an item_id, resolve that item and verify it exists
+      if (line.item_id) {
+        const item = await tx.item.findUnique({
+          where: { id: line.item_id },
+          select: { item_type: true },
         });
 
-        if (!stockBalance) {
-          if (allowNegativeStock) {
-            continue; // Allow negative stock, continue to next line
-          }
-          return { valid: false, error: `No stock found for item ${line.item_id} in warehouse ${line.warehouse_id}` };
+        // Missing item record -> error (never silently skip)
+        if (!item) {
+          return { valid: false, error: `Item ${line.item_id} not found` };
         }
 
-        // For sales/delivery note - check available stock (quantity)
-        // Note: StockBalance doesn't have reserved_quantity, use quantity directly
-        const availableQty = stockBalance.quantity;
+        // NON_STOCK and SERVICE skip inventory processing entirely
+        if (item.item_type === 'NON_STOCK' || item.item_type === 'SERVICE') {
+          continue;
+        }
 
-        if (['SALES', 'DELIVERY_NOTE'].includes(voucherTypeNature) && qty.greaterThan(0)) {
-          // Positive quantity means outgoing - check available
-          if (availableQty.lessThan(qty)) {
+        // STOCK and NULL item_type -> continue to stock validation (requires warehouse_id and quantity)
+        if (line.warehouse_id && line.quantity) {
+          const qty = new Prisma.Decimal(line.quantity);
+
+          // Check stock balance - use batch_number not batch_id
+          const stockBalance = await tx.stockBalance.findFirst({
+            where: {
+              company_id: companyId,
+              item_id: line.item_id,
+              warehouse_id: line.warehouse_id,
+              batch_number: line.batch_id || null,
+            },
+          });
+
+          if (!stockBalance) {
+            if (['PURCHASE', 'RECEIPT_NOTE'].includes(voucherTypeNature)) {
+              continue; // Purchases/receipts increase stock, so missing balance is allowed
+            }
             if (allowNegativeStock) {
               continue; // Allow negative stock, continue to next line
             }
-            return {
-              valid: false,
-              error: `Insufficient stock for item ${line.item_id}. Available: ${availableQty.toString()}, Required: ${qty.toString()}`
-            };
+            return { valid: false, error: `No stock found for item ${line.item_id} in warehouse ${line.warehouse_id}` };
+          }
+
+          // For sales/delivery note - check available stock (quantity)
+          // Note: StockBalance doesn't have reserved_quantity, use quantity directly
+          const availableQty = stockBalance.quantity;
+
+          if (['SALES', 'DELIVERY_NOTE'].includes(voucherTypeNature) && qty.greaterThan(0)) {
+            // Positive quantity means outgoing - check available
+            if (availableQty.lessThan(qty)) {
+              if (allowNegativeStock) {
+                continue; // Allow negative stock, continue to next line
+              }
+              return {
+                valid: false,
+                error: `Insufficient stock for item ${line.item_id}. Available: ${availableQty.toString()}, Required: ${qty.toString()}`
+              };
+            }
           }
         }
       }
@@ -385,37 +407,59 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
     const allowNegativeStock = companySettings?.allow_negative_stock ?? false;
 
     for (const line of lines) {
-      if (line.item_id && line.warehouse_id && line.quantity) {
-        const qty = line.quantity;
-
-        // Check stock balance
-        const stockBalance = await tx.stockBalance.findFirst({
-          where: {
-            company_id: companyId,
-            item_id: line.item_id,
-            warehouse_id: line.warehouse_id,
-            batch_number: line.batch_number,
-          },
+      // Whenever a line contains an item_id, resolve that item and verify it exists
+      if (line.item_id) {
+        const item = await tx.item.findUnique({
+          where: { id: line.item_id },
+          select: { item_type: true },
         });
 
-        if (!stockBalance) {
-          if (allowNegativeStock) {
-            continue; // Allow negative stock, continue to next line
-          }
-          return { valid: false, error: `No stock found for item ${line.item_id} in warehouse ${line.warehouse_id}` };
+        // Missing item record -> error (never silently skip)
+        if (!item) {
+          return { valid: false, error: `Item ${line.item_id} not found` };
         }
 
-        const availableQty = stockBalance.quantity;
+        // NON_STOCK and SERVICE skip inventory processing entirely
+        if (item.item_type === 'NON_STOCK' || item.item_type === 'SERVICE') {
+          continue;
+        }
 
-        if (['SALES', 'DELIVERY_NOTE'].includes(voucherTypeNature) && qty.greaterThan(0)) {
-          if (availableQty.lessThan(qty)) {
+        // STOCK and NULL item_type -> continue to stock validation (requires warehouse_id and quantity)
+        if (line.warehouse_id && line.quantity) {
+          const qty = line.quantity;
+
+          // Check stock balance
+          const stockBalance = await tx.stockBalance.findFirst({
+            where: {
+              company_id: companyId,
+              item_id: line.item_id,
+              warehouse_id: line.warehouse_id,
+              batch_number: line.batch_number,
+            },
+          });
+
+          if (!stockBalance) {
+            if (['PURCHASE', 'RECEIPT_NOTE'].includes(voucherTypeNature)) {
+              continue; // Purchases/receipts increase stock, so missing balance is allowed
+            }
             if (allowNegativeStock) {
               continue; // Allow negative stock, continue to next line
             }
-            return {
-              valid: false,
-              error: `Insufficient stock for item ${line.item_id}. Available: ${availableQty.toString()}, Required: ${qty.toString()}`
-            };
+            return { valid: false, error: `No stock found for item ${line.item_id} in warehouse ${line.warehouse_id}` };
+          }
+
+          const availableQty = stockBalance.quantity;
+
+          if (['SALES', 'DELIVERY_NOTE'].includes(voucherTypeNature) && qty.greaterThan(0)) {
+            if (availableQty.lessThan(qty)) {
+              if (allowNegativeStock) {
+                continue; // Allow negative stock, continue to next line
+              }
+              return {
+                valid: false,
+                error: `Insufficient stock for item ${line.item_id}. Available: ${availableQty.toString()}, Required: ${qty.toString()}`
+              };
+            }
           }
         }
       }
@@ -497,59 +541,77 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
     voucherId: string,
     userId: string
   ) {
-    // Only process stock for STOCK or PURCHASE category vouchers
-    if (!['STOCK', 'PURCHASE'].includes(voucherTypeCategory)) {
+    // Only process stock for STOCK, PURCHASE, or SALES category vouchers
+    if (!['STOCK', 'PURCHASE', 'SALES'].includes(voucherTypeCategory)) {
       return;
     }
 
     for (const line of lines) {
-      if (line.item_id && line.warehouse_id && line.quantity) {
-        const qty = new Prisma.Decimal(line.quantity);
-        const rate = line.rate ? new Prisma.Decimal(line.rate) : new Prisma.Decimal(0);
+      // Whenever a line contains an item_id, resolve that item and verify it exists
+      if (line.item_id) {
+        const item = await tx.item.findUnique({
+          where: { id: line.item_id },
+          select: { item_type: true },
+        });
 
-        // Determine movement direction based on voucher nature and debit/credit
-        // Sales/Delivery Note: Credit stock (reduce), Debit COGS
-        // Purchase/Receipt Note: Debit stock (increase), Credit creditors
-        // Stock Journal: Based on quantity sign (positive = IN, negative = OUT)
+        // Missing item record -> error (never silently skip)
+        if (!item) {
+          throw new Error(`Item ${line.item_id} not found`);
+        }
 
-        let transactionType: string;
-        let direction: string;
-        let quantityChange: Prisma.Decimal;
-
-        if (['SALES', 'DELIVERY_NOTE'].includes(voucherTypeNature)) {
-          // Stock going out
-          transactionType = voucherTypeNature === 'SALES' ? 'SALE' : 'DELIVERY';
-          direction = 'OUT';
-          quantityChange = qty.negated();
-        } else if (['PURCHASE', 'RECEIPT_NOTE'].includes(voucherTypeNature)) {
-          // Stock coming in
-          transactionType = voucherTypeNature === 'PURCHASE' ? 'PURCHASE' : 'RECEIPT';
-          direction = 'IN';
-          quantityChange = qty;
-        } else if (voucherTypeNature === 'STOCK_JOURNAL') {
-          // Based on quantity sign (positive = IN, negative = OUT)
-          if (qty.greaterThan(0)) {
-            transactionType = 'STOCK_JOURNAL';
-            direction = 'IN';
-            quantityChange = qty;
-          } else {
-            transactionType = 'STOCK_JOURNAL';
-            direction = 'OUT';
-            quantityChange = qty.negated();
-          }
-        } else {
+        // NON_STOCK and SERVICE skip inventory processing entirely
+        if (item.item_type === 'NON_STOCK' || item.item_type === 'SERVICE') {
           continue;
         }
 
-        // Get or create stock balance - use batch_number not batch_id
-        let stockBalance = await tx.stockBalance.findFirst({
-          where: {
-            company_id: companyId,
-            item_id: line.item_id,
-            warehouse_id: line.warehouse_id,
-            batch_number: line.batch_id || null,
-          },
-        });
+        // STOCK and NULL item_type -> continue to stock movement (requires warehouse_id and quantity)
+        if (line.warehouse_id && line.quantity) {
+          const qty = new Prisma.Decimal(line.quantity);
+          const rate = line.rate ? new Prisma.Decimal(line.rate) : new Prisma.Decimal(0);
+
+          // Determine movement direction based on voucher nature and debit/credit
+          // Sales/Delivery Note: Credit stock (reduce), Debit COGS
+          // Purchase/Receipt Note: Debit stock (increase), Credit creditors
+          // Stock Journal: Based on quantity sign (positive = IN, negative = OUT)
+
+          let transactionType: string;
+          let direction: string;
+          let quantityChange: Prisma.Decimal;
+
+          if (['SALES', 'DELIVERY_NOTE'].includes(voucherTypeNature)) {
+            // Stock going out
+            transactionType = voucherTypeNature === 'SALES' ? 'SALE' : 'DELIVERY';
+            direction = 'OUT';
+            quantityChange = qty.negated();
+          } else if (['PURCHASE', 'RECEIPT_NOTE'].includes(voucherTypeNature)) {
+            // Stock coming in
+            transactionType = voucherTypeNature === 'PURCHASE' ? 'PURCHASE' : 'RECEIPT';
+            direction = 'IN';
+            quantityChange = qty;
+          } else if (voucherTypeNature === 'STOCK_JOURNAL') {
+            // Based on quantity sign (positive = IN, negative = OUT)
+            if (qty.greaterThan(0)) {
+              transactionType = 'STOCK_JOURNAL';
+              direction = 'IN';
+              quantityChange = qty;
+            } else {
+              transactionType = 'STOCK_JOURNAL';
+              direction = 'OUT';
+              quantityChange = qty.negated();
+            }
+          } else {
+            continue;
+          }
+
+          // Get or create stock balance - use batch_number not batch_id
+          let stockBalance = await tx.stockBalance.findFirst({
+            where: {
+              company_id: companyId,
+              item_id: line.item_id,
+              warehouse_id: line.warehouse_id,
+              batch_number: line.batch_id || null,
+            },
+          });
 
         if (!stockBalance) {
           if (quantityChange.lessThan(0)) {
@@ -608,6 +670,7 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
       }
     }
   }
+}
 
   // Helper: Update stock levels on voucher post (for database VoucherLine objects)
   async function updateStockOnPostFromDb(
@@ -625,18 +688,36 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
     }
 
     for (const line of lines) {
-      if (line.item_id && line.warehouse_id && line.quantity) {
-        const qty = line.quantity;
-        const rate = line.rate;
+      // Whenever a line contains an item_id, resolve that item and verify it exists
+      if (line.item_id) {
+        const item = await tx.item.findUnique({
+          where: { id: line.item_id },
+          select: { item_type: true },
+        });
 
-        // Determine movement direction based on voucher nature and debit/credit
-        // Sales/Delivery Note: Credit stock (reduce), Debit COGS
-        // Purchase/Receipt Note: Debit stock (increase), Credit creditors
-        // Stock Journal: Based on quantity sign (positive = IN, negative = OUT)
+        // Missing item record -> error (never silently skip)
+        if (!item) {
+          throw new Error(`Item ${line.item_id} not found`);
+        }
 
-        let transactionType: string;
-        let direction: string;
-        let quantityChange: Prisma.Decimal;
+        // NON_STOCK and SERVICE skip inventory processing entirely
+        if (item.item_type === 'NON_STOCK' || item.item_type === 'SERVICE') {
+          continue;
+        }
+
+        // STOCK and NULL item_type -> continue to stock movement (requires warehouse_id and quantity)
+        if (line.warehouse_id && line.quantity) {
+          const qty = line.quantity;
+          const rate = line.rate;
+
+          // Determine movement direction based on voucher nature and debit/credit
+          // Sales/Delivery Note: Credit stock (reduce), Debit COGS
+          // Purchase/Receipt Note: Debit stock (increase), Credit creditors
+          // Stock Journal: Based on quantity sign (positive = IN, negative = OUT)
+
+          let transactionType: string;
+          let direction: string;
+          let quantityChange: Prisma.Decimal;
 
         if (['SALES', 'DELIVERY_NOTE'].includes(voucherTypeNature)) {
           // Stock going out
@@ -730,6 +811,7 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
       }
     }
   }
+}
 
   // Helper: Reverse stock on voucher cancel
   async function reverseStockOnCancel(
@@ -1017,6 +1099,9 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
           if (!item) {
             return reply.code(404).send({ error: 'Not Found', message: `Item ${line.item_id} not found` });
           }
+          if (item.is_active !== true) {
+            return reply.code(400).send({ error: 'Bad Request', message: `Item ${line.item_id} is inactive and cannot be used` });
+          }
         }
         if (line.warehouse_id) {
           const warehouse = await app.prisma.warehouse.findFirst({
@@ -1102,11 +1187,12 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
 
         // If posting immediately, validate and update stock
         if (data.status === 'POSTED') {
-          const stockCheck = await validateStock(tx, user.companyId, data.lines, voucherType.category);
+          // Pass voucherType.code as nature (e.g., 'SALES', 'PURCHASE', 'RECEIPT_NOTE', 'STOCK_JOURNAL')
+          const stockCheck = await validateStock(tx, user.companyId, data.lines, voucherType.category, voucherType.code);
           if (!stockCheck.valid) {
             throw new Error(stockCheck.error);
           }
-          await updateStockOnPost(tx, user.companyId, data.lines, voucherType.category, '', createdVoucher.id, user.id);
+          await updateStockOnPost(tx, user.companyId, data.lines, voucherType.category, voucherType.code, createdVoucher.id, user.id);
         }
 
         return createdVoucher;
@@ -1223,6 +1309,29 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
         }
       }
 
+      // Validate all item_id references in new lines (if provided) BEFORE any deletion/replacement
+      if (data.lines) {
+        const itemIds = data.lines.map(l => l.item_id).filter((id): id is string => id !== undefined && id !== null);
+        if (itemIds.length > 0) {
+          const items = await app.prisma.item.findMany({
+            where: { id: { in: itemIds } },
+          });
+          const itemMap = new Map(items.map(i => [i.id, i]));
+          for (const itemId of itemIds) {
+            const item = itemMap.get(itemId);
+            if (!item) {
+              return reply.code(404).send({ error: 'Not Found', message: `Item ${itemId} not found` });
+            }
+            if (item.company_id !== user.companyId) {
+              return reply.code(400).send({ error: 'Bad Request', message: `Item ${itemId} does not belong to your company` });
+            }
+            if (item.is_active !== true) {
+              return reply.code(400).send({ error: 'Bad Request', message: `Item ${itemId} is inactive and cannot be used` });
+            }
+          }
+        }
+      }
+
       // Update voucher
       const updatedVoucher = await app.prisma.$transaction(async (tx) => {
         // Delete existing lines if new lines provided
@@ -1323,8 +1432,34 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
         return reply.code(400).send({ error: 'Bad Request', message: 'Only DRAFT vouchers can be posted' });
       }
 
+      // Validate all referenced items exist, belong to company, and are active
+      const itemIds = voucher.voucher_lines
+        .filter(l => l.item_id)
+        .map(l => l.item_id!);
+      if (itemIds.length > 0) {
+        const items = await app.prisma.item.findMany({
+          where: { id: { in: itemIds } },
+          select: { id: true, company_id: true, is_active: true },
+        });
+        const foundIds = new Set(items.map(i => i.id));
+        for (const line of voucher.voucher_lines) {
+          if (!line.item_id) continue;
+          if (!foundIds.has(line.item_id)) {
+            return reply.code(400).send({ error: 'Bad Request', message: `Item ${line.item_id} not found` });
+          }
+          const item = items.find(i => i.id === line.item_id)!;
+          if (item.company_id !== user.companyId) {
+            return reply.code(400).send({ error: 'Bad Request', message: `Item ${line.item_id} does not belong to your company` });
+          }
+          if (!item.is_active) {
+            return reply.code(400).send({ error: 'Bad Request', message: `Item ${line.item_id} is inactive and cannot be posted` });
+          }
+        }
+      }
+
       // Validate stock for stock-related voucher types
       // Use validateStockFromDb which accepts database VoucherLine objects (no debit_amount/credit_amount)
+      // Pass voucherType.code as nature (e.g., 'SALES', 'PURCHASE', 'RECEIPT_NOTE', 'STOCK_JOURNAL')
       const stockCheck = await validateStockFromDb(app.prisma, user.companyId,
         voucher.voucher_lines.map(l => ({
           item_id: l.item_id,
@@ -1333,7 +1468,7 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
           quantity: l.quantity,
         })),
         voucher.voucher_types.category,
-        voucher.voucher_types.category
+        voucher.voucher_types.code
       );
 
       if (!stockCheck.valid) {
@@ -1342,6 +1477,7 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
 
       const postedVoucher = await app.prisma.$transaction(async (tx) => {
         // Update stock levels - use updateStockOnPostFromDb for database VoucherLine objects
+        // Pass voucherType.code as nature (e.g., 'SALES', 'PURCHASE', 'RECEIPT_NOTE', 'STOCK_JOURNAL')
         await updateStockOnPostFromDb(tx, user.companyId,
           voucher.voucher_lines.map(l => ({
             item_id: l.item_id,
@@ -1351,7 +1487,7 @@ export async function vouchersRoutes(app: FastifyInstance): Promise<void> {
             rate: l.rate,
           })),
           voucher.voucher_types!.category,
-          voucher.voucher_types!.category,
+          voucher.voucher_types!.code,
           id,
           user.id
         );

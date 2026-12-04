@@ -37,7 +37,9 @@
       "Read(//tmp/**)",
       "PowerShell(npx prisma validate)",
       "PowerShell(psql -d pos_schema_test_20261129 -c \"\\\\d stock_adjustment_lines\")",
-      "PowerShell(psql -d pos_schema_test_20261129 -c \"SELECT name, category_code FROM item_price_lists;\")"
+      "PowerShell(psql -d pos_schema_test_20261129 -c \"SELECT name, category_code FROM item_price_lists;\")",
+      "Read(//d/My disk - Rebuild/Pos/pos1/prisma/migrations/**)",
+      "PowerShell(New-Item -ItemType Directory -Path \"d:\\\\My disk - Rebuild\\\\Pos\\\\pos1\\\\prisma\\\\migrations\\\\f-normalize-item-types\" -Force)"
     ]
   }
 }

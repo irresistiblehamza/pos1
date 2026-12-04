@@ -3,6 +3,106 @@ import { z } from 'zod';
 import { zodToJsonSchema } from 'zod-to-json-schema';
 import { Prisma } from '@prisma/client';
 
+// Business timezone for POS application (Asia/Kolkata)
+const BUSINESS_TIMEZONE = 'Asia/Kolkata';
+
+/**
+ * Returns the current business calendar date as a Date at UTC midnight.
+ * This is the correct value to pass to Prisma for @db.Date fields when using @prisma/adapter-pg.
+ */
+function getBusinessTodayUtc(): Date {
+  const now = new Date();
+  // Get the calendar date in the business timezone
+  const formatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone: BUSINESS_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  const parts = formatter.formatToParts(now);
+  const year = Number(parts.find(p => p.type === 'year')?.value);
+  const month = Number(parts.find(p => p.type === 'month')?.value) - 1; // 0-indexed for Date.UTC
+  const day = Number(parts.find(p => p.type === 'day')?.value);
+  return new Date(Date.UTC(year, month, day));
+}
+
+/**
+ * Converts a Prisma-returned @db.Date (which may have timezone offset applied)
+ * to its correct calendar date string YYYY-MM-DD in the business timezone.
+ */
+function toBusinessDateString(d: Date | null): string | null {
+  if (!d) return null;
+  const formatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone: BUSINESS_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  return formatter.format(d);
+}
+
+/**
+ * Checks if a database date is <= businessToday (date-only comparison).
+ * Uses YYYY-MM-DD strings to avoid timezone shift issues.
+ */
+function isDateLteBusinessToday(dbDate: Date | null, businessToday: Date): boolean {
+  if (!dbDate) return true; // null means no start/end bound
+  const dbStr = toBusinessDateString(dbDate)!; // non-null because dbDate is non-null
+  const todayStr = toBusinessDateString(businessToday)!; // businessToday is always non-null
+  return dbStr <= todayStr;
+}
+
+/**
+ * Checks if a database date is >= businessToday (date-only comparison).
+ */
+function isDateGteBusinessToday(dbDate: Date | null, businessToday: Date): boolean {
+  if (!dbDate) return true; // null means no start/end bound
+  const dbStr = toBusinessDateString(dbDate)!;
+  const todayStr = toBusinessDateString(businessToday)!;
+  return dbStr >= todayStr;
+}
+
+/**
+ * Comparator for effective_from dates: non-null dates first (latest first), nulls last, id asc tie-breaker.
+ * This ensures deterministic ordering where null effective_from is treated as "no specific start date" = lowest priority.
+ */
+function compareEffectiveFromDesc(
+  a: { effective_from: Date | null; id: string },
+  b: { effective_from: Date | null; id: string }
+): number {
+  const aHas = a.effective_from !== null;
+  const bHas = b.effective_from !== null;
+  if (aHas && bHas) {
+    // Both non-null: latest effective_from first
+    return b.effective_from!.getTime() - a.effective_from!.getTime();
+  }
+  if (aHas && !bHas) return -1; // a non-null comes before b null
+  if (!aHas && bHas) return 1; // b non-null comes before a null
+  // Both null: id asc
+  return a.id.localeCompare(b.id);
+}
+
+/**
+ * Validates that a related record exists and belongs to the authenticated company.
+ * Returns the record if valid, throws 404/400 if not found or belongs to another company.
+ */
+async function validateCompanyOwnership<T extends { company_id: string | null }>(
+  prisma: any,
+  modelName: string,
+  id: string,
+  companyId: string,
+  reply: FastifyReply
+): Promise<T | null> {
+  const record = await prisma[modelName].findUnique({ where: { id } });
+  if (!record) {
+    return reply.code(404).send({ error: 'Not Found', message: `${modelName} not found` });
+  }
+  if (record.company_id !== companyId) {
+    return reply.code(400).send({ error: 'Bad Request', message: `${modelName} does not belong to your company` });
+  }
+  return record;
+}
+
 const itemQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
@@ -33,7 +133,7 @@ const itemCreateSchema = z.object({
   name: z.string().min(1).max(255),
   alias: z.string().max(255).optional(),
   description: z.string().optional(),
-  item_type: z.enum(['PRODUCT', 'SERVICE', 'RAW_MATERIAL', 'FINISHED_GOOD']).default('PRODUCT'),
+  item_type: z.enum(['STOCK', 'NON_STOCK', 'SERVICE']).default('STOCK'),
   is_batch_tracked: z.boolean().default(false),
   is_serial_tracked: z.boolean().default(false),
   has_expiry: z.boolean().default(false),
@@ -48,7 +148,14 @@ const itemCreateSchema = z.object({
   ...priceCategoryFields,
 });
 
-const itemUpdateSchema = itemCreateSchema.partial().omit({ company_id: true });
+const itemUpdateSchema = itemCreateSchema.partial().omit({ company_id: true }).extend({
+  group_id: z.string().uuid().nullable().optional(),
+  unit_id: z.string().uuid().nullable().optional(),
+  alternate_unit_id: z.string().uuid().nullable().optional(),
+  tax_group_id: z.string().uuid().nullable().optional(),
+  brand_id: z.string().uuid().nullable().optional(),
+  opening_warehouse_id: z.string().uuid().nullable().optional(),
+});
 
 // JSON Schema versions for Fastify v5
 const itemQueryJsonSchema = zodToJsonSchema(itemQuerySchema);
@@ -152,7 +259,7 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
       const priceByCategory = Object.fromEntries(
         priceLists.map((pl) => [pl.category_code, pl.id])
       );
-      const now = new Date();
+      const businessToday = getBusinessTodayUtc();
 
       return {
         data: items.map((item) => {
@@ -161,8 +268,12 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
             const catId = priceByCategory[letter];
             const entries = item.item_prices.filter((p) => p.price_list_id === catId);
             const applicable = entries
-              .filter((p) => !p.effective_from || p.effective_from <= now)
-              .sort((a, b) => b.effective_from.getTime() - a.effective_from.getTime())[0];
+              .filter(
+                (p) =>
+                  isDateLteBusinessToday(p.effective_from, businessToday) &&
+                  isDateGteBusinessToday(p.effective_to, businessToday)
+              )
+              .sort(compareEffectiveFromDesc)[0];
             prices[`price_${letter.toLowerCase()}`] = applicable ? applicable.rate : null;
           }
           return { ...item, ...prices };
@@ -212,15 +323,19 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
       const priceByCategory = Object.fromEntries(
         priceLists.map((pl) => [pl.category_code, pl.id])
       );
-      const now = new Date();
+      const businessToday = getBusinessTodayUtc();
 
       const prices: Record<string, Prisma.Decimal | null> = {};
       for (const letter of PRICE_CATEGORIES) {
         const catId = priceByCategory[letter];
         const entries = item.item_prices.filter((p) => p.price_list_id === catId);
         const applicable = entries
-          .filter((p) => !p.effective_from || p.effective_from <= now)
-          .sort((a, b) => b.effective_from.getTime() - a.effective_from.getTime())[0];
+          .filter(
+            (p) =>
+              isDateLteBusinessToday(p.effective_from, businessToday) &&
+              isDateGteBusinessToday(p.effective_to, businessToday)
+          )
+          .sort(compareEffectiveFromDesc)[0];
         prices[`price_${letter.toLowerCase()}`] = applicable ? applicable.rate : null;
       }
 
@@ -262,6 +377,32 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
         if (existing) {
           return reply.code(409).send({ error: 'Conflict', message: 'Item code already exists' });
         }
+      }
+
+      // Validate company ownership for all related IDs
+      if (data.group_id) {
+        const result = await validateCompanyOwnership(app.prisma, 'itemGroup', data.group_id, user.companyId, reply);
+        if (!result) return;
+      }
+      if (data.unit_id) {
+        const result = await validateCompanyOwnership(app.prisma, 'unit', data.unit_id, user.companyId, reply);
+        if (!result) return;
+      }
+      if (data.alternate_unit_id) {
+        const result = await validateCompanyOwnership(app.prisma, 'unit', data.alternate_unit_id, user.companyId, reply);
+        if (!result) return;
+      }
+      if (data.tax_group_id) {
+        const result = await validateCompanyOwnership(app.prisma, 'taxGroup', data.tax_group_id, user.companyId, reply);
+        if (!result) return;
+      }
+      if (data.brand_id) {
+        const result = await validateCompanyOwnership(app.prisma, 'brand', data.brand_id, user.companyId, reply);
+        if (!result) return;
+      }
+      if (data.opening_warehouse_id) {
+        const result = await validateCompanyOwnership(app.prisma, 'warehouse', data.opening_warehouse_id, user.companyId, reply);
+        if (!result) return;
       }
 
       // Convert string decimals to Prisma.Decimal
@@ -317,13 +458,14 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
       }
 
       try {
+        const businessToday = getBusinessTodayUtc();
         const item = await app.prisma.$transaction(async (prisma) => {
           const created = await prisma.item.create({ data: createData });
           for (const w of priceWrites) {
             await prisma.itemPrice.upsert({
-              where: { price_list_id_item_id_effective_from: { price_list_id: w.price_list_id, item_id: created.id, effective_from: new Date() } },
+              where: { price_list_id_item_id_effective_from: { price_list_id: w.price_list_id, item_id: created.id, effective_from: businessToday } },
               update: { rate: w.rate },
-              create: { company_id: data.company_id, price_list_id: w.price_list_id, item_id: created.id, rate: w.rate, effective_from: new Date() },
+              create: { company_id: data.company_id, price_list_id: w.price_list_id, item_id: created.id, rate: w.rate, effective_from: businessToday },
             });
           }
           return prisma.item.findUniqueOrThrow({
@@ -343,11 +485,14 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
         for (const letter of PRICE_CATEGORIES) {
           const catId = priceByCategory[letter];
           const entries = item.item_prices.filter((p) => p.price_list_id === catId);
-          // Deterministic applicable rate selection: latest effective_from <= now (or newest start_date)
-          const now = new Date();
+          // Deterministic applicable rate selection: latest effective_from <= today (or newest start_date)
           const applicable = entries
-            .filter((p) => !p.effective_from || p.effective_from <= now)
-            .sort((a, b) => b.effective_from.getTime() - a.effective_from.getTime())[0];
+            .filter(
+              (p) =>
+                isDateLteBusinessToday(p.effective_from, businessToday) &&
+                isDateGteBusinessToday(p.effective_to, businessToday)
+            )
+            .sort(compareEffectiveFromDesc)[0];
           prices[`price_${letter.toLowerCase()}`] = applicable ? applicable.rate : null;
         }
 
@@ -405,6 +550,57 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
         }
       }
 
+      // Validate company ownership for all related IDs (if provided)
+      // Note: explicit null is allowed to clear a relation (handled later), omitted fields preserve existing
+      if (data.group_id !== undefined) {
+        if (data.group_id === null) {
+          // Allow clearing - relation will be disconnected later
+        } else {
+          const result = await validateCompanyOwnership(app.prisma, 'itemGroup', data.group_id, user.companyId, reply);
+          if (!result) return;
+        }
+      }
+      if (data.unit_id !== undefined) {
+        if (data.unit_id === null) {
+          // Allow clearing
+        } else {
+          const result = await validateCompanyOwnership(app.prisma, 'unit', data.unit_id, user.companyId, reply);
+          if (!result) return;
+        }
+      }
+      if (data.alternate_unit_id !== undefined) {
+        if (data.alternate_unit_id === null) {
+          // Allow clearing
+        } else {
+          const result = await validateCompanyOwnership(app.prisma, 'unit', data.alternate_unit_id, user.companyId, reply);
+          if (!result) return;
+        }
+      }
+      if (data.tax_group_id !== undefined) {
+        if (data.tax_group_id === null) {
+          // Allow clearing
+        } else {
+          const result = await validateCompanyOwnership(app.prisma, 'taxGroup', data.tax_group_id, user.companyId, reply);
+          if (!result) return;
+        }
+      }
+      if (data.brand_id !== undefined) {
+        if (data.brand_id === null) {
+          // Allow clearing
+        } else {
+          const result = await validateCompanyOwnership(app.prisma, 'brand', data.brand_id, user.companyId, reply);
+          if (!result) return;
+        }
+      }
+      if (data.opening_warehouse_id !== undefined) {
+        if (data.opening_warehouse_id === null) {
+          // Allow clearing
+        } else {
+          const result = await validateCompanyOwnership(app.prisma, 'warehouse', data.opening_warehouse_id, user.companyId, reply);
+          if (!result) return;
+        }
+      }
+
       // Convert string decimals to Prisma.Decimal
       const updateData: Prisma.ItemUpdateInput = { ...data };
       if (data.reorder_level) updateData.reorder_level = new Prisma.Decimal(data.reorder_level);
@@ -414,13 +610,25 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
       if (data.opening_stock) updateData.opening_stock = new Prisma.Decimal(data.opening_stock);
       if (data.opening_rate) updateData.opening_rate = new Prisma.Decimal(data.opening_rate);
 
-      // Handle relations
-      if (data.group_id) updateData.item_groups = { connect: { id: data.group_id } };
-      if (data.unit_id) updateData.units_items_unit_idTounits = { connect: { id: data.unit_id } };
-      if (data.alternate_unit_id) updateData.units_items_alternate_unit_idTounits = { connect: { id: data.alternate_unit_id } };
-      if (data.tax_group_id) updateData.tax_groups = { connect: { id: data.tax_group_id } };
-      if (data.brand_id) updateData.brands = { connect: { id: data.brand_id } };
-      if (data.opening_warehouse_id) updateData.warehouses = { connect: { id: data.opening_warehouse_id } };
+      // Handle relations (support omitted, explicit null, and UUID)
+      if (data.group_id !== undefined) {
+        updateData.item_groups = data.group_id === null ? { disconnect: true } : { connect: { id: data.group_id } };
+      }
+      if (data.unit_id !== undefined) {
+        updateData.units_items_unit_idTounits = data.unit_id === null ? { disconnect: true } : { connect: { id: data.unit_id } };
+      }
+      if (data.alternate_unit_id !== undefined) {
+        updateData.units_items_alternate_unit_idTounits = data.alternate_unit_id === null ? { disconnect: true } : { connect: { id: data.alternate_unit_id } };
+      }
+      if (data.tax_group_id !== undefined) {
+        updateData.tax_groups = data.tax_group_id === null ? { disconnect: true } : { connect: { id: data.tax_group_id } };
+      }
+      if (data.brand_id !== undefined) {
+        updateData.brands = data.brand_id === null ? { disconnect: true } : { connect: { id: data.brand_id } };
+      }
+      if (data.opening_warehouse_id !== undefined) {
+        updateData.warehouses = data.opening_warehouse_id === null ? { disconnect: true } : { connect: { id: data.opening_warehouse_id } };
+      }
 
       // Remove relation fields from direct update
       delete (updateData as any).group_id;
@@ -441,13 +649,16 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
       const dataAny = data as any;
       for (const letter of PRICE_CATEGORIES) {
         const rateVal = dataAny[`price_${letter.toLowerCase()}`];
+        if (rateVal === undefined) continue;
         const priceList = await app.prisma.itemPriceList.findUnique({
           where: { company_id_category_code: { company_id: user.companyId, category_code: letter } },
         });
-        if (!priceList) continue;
+        if (!priceList) {
+          return reply.code(400).send({ error: 'Bad Request', message: `Price list for category ${letter} does not exist` });
+        }
         priceWrites.push({
           price_list_id: priceList.id,
-          rate: rateVal === undefined || rateVal === null ? null : new Prisma.Decimal(rateVal),
+          rate: rateVal === null ? null : new Prisma.Decimal(rateVal),
           clear: rateVal === null,
         });
       }
@@ -458,23 +669,72 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
             where: { id },
             data: updateData,
           });
+          const businessToday = getBusinessTodayUtc();
           for (const w of priceWrites) {
             if (w.clear) {
-              await prisma.itemPrice.deleteMany({
-                where: { price_list_id: w.price_list_id, item_id: id },
+              // Delete only current applicable rate:
+              // (effective_from IS NULL OR effective_from <= businessToday)
+              // AND (effective_to IS NULL OR effective_to >= businessToday)
+              // Fetch ALL matching candidates, then use JS comparator: non-null dates first (latest first), nulls last, id asc
+              const candidates = await prisma.itemPrice.findMany({
+                where: {
+                  price_list_id: w.price_list_id,
+                  item_id: id,
+                  OR: [
+                    { effective_from: null },
+                    { effective_from: { lte: businessToday } },
+                  ],
+                  AND: [
+                    { OR: [{ effective_to: null }, { effective_to: { gte: businessToday } }] },
+                  ],
+                },
+                // Prisma orderBy puts NULL first with 'desc'; we sort in JS for correct NULLS LAST behavior
+                orderBy: [{ effective_from: 'desc' }, { id: 'asc' }],
               });
+              // Apply deterministic ordering: non-null effective_from first (latest), then nulls, then id asc
+              const toDelete = candidates.sort(compareEffectiveFromDesc)[0];
+              if (toDelete) {
+                await prisma.itemPrice.delete({
+                  where: { id: toDelete.id },
+                });
+              }
             } else if (w.rate !== null) {
               await prisma.itemPrice.upsert({
-                where: { price_list_id_item_id_effective_from: { price_list_id: w.price_list_id, item_id: id, effective_from: new Date() } },
+                where: { price_list_id_item_id_effective_from: { price_list_id: w.price_list_id, item_id: id, effective_from: businessToday } },
                 update: { rate: w.rate },
-                create: { company_id: user.companyId, price_list_id: w.price_list_id, item_id: id, rate: w.rate, effective_from: new Date() },
+                create: { company_id: user.companyId, price_list_id: w.price_list_id, item_id: id, rate: w.rate, effective_from: businessToday },
               });
             }
-            // rate === null && !clear: omitted → preserve existing value
           }
-          return updated;
+          return prisma.item.findUniqueOrThrow({
+            where: { id },
+            include: { item_prices: { include: { item_price_lists: true } } },
+          });
         });
-        return reply.code(200).send(item);
+
+        const priceLists = await app.prisma.itemPriceList.findMany({
+          where: { company_id: user.companyId },
+        });
+        const priceByCategory = Object.fromEntries(
+          priceLists.map((pl) => [pl.category_code, pl.id])
+        );
+
+        const businessToday = getBusinessTodayUtc();
+        const prices: Record<string, Prisma.Decimal | null> = {};
+        for (const letter of PRICE_CATEGORIES) {
+          const catId = priceByCategory[letter];
+          const entries = item.item_prices.filter((p) => p.price_list_id === catId);
+          const applicable = entries
+            .filter(
+              (p) =>
+                isDateLteBusinessToday(p.effective_from, businessToday) &&
+                isDateGteBusinessToday(p.effective_to, businessToday)
+            )
+            .sort(compareEffectiveFromDesc)[0];
+          prices[`price_${letter.toLowerCase()}`] = applicable ? applicable.rate : null;
+        }
+
+        return reply.code(200).send({ ...item, ...prices });
       } catch (err) {
         if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
           return reply.code(409).send({ error: 'Conflict', message: 'Item code already exists' });
