@@ -596,6 +596,8 @@ model Item {
   opening_stock                        Decimal?              @default(0) @db.Decimal(19, 4)
   opening_rate                         Decimal?              @default(0) @db.Decimal(19, 4)
   opening_warehouse_id                 String?               @db.Uuid
+  conversion_factor                    Decimal?              @db.Decimal(19, 6)
+  conversion_direction                 String?               @db.VarChar(10)
   is_active                            Boolean?              @default(true)
   created_at                           DateTime?             @default(now()) @db.Timestamptz(6)
   updated_at                           DateTime?             @default(now()) @db.Timestamptz(6)

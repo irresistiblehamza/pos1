@@ -53,3 +53,22 @@ Do not claim a task is complete if the requested change or verification did not 
 
 ## 8. Priority
 The user's latest task-specific instruction overrides these general rules. Safety and repository integrity take priority over speed.
+
+## Windows PowerShell Compatibility
+
+This project is developed on Windows using Claude Code and PowerShell.
+
+1. All terminal commands must be compatible with Windows PowerShell 5.1 or newer.
+2. Never use Bash-only syntax, including:
+   - `<<<`
+   - `<<EOF`
+   - `$(...)` where it relies on Bash-specific behavior
+   - Bash-specific variable syntax such as `$VAR` when not valid PowerShell syntax.
+3. For multiline SQL or scripts, use PowerShell here-strings (`@' ... '@` or `@" ... "@`) and pipe them to the appropriate command when supported.
+4. Use PowerShell-compatible commands for file operations, environment variables, paths, process inspection and database operations.
+5. Use Windows paths or properly quoted paths containing spaces.
+6. Before suggesting or executing a command, verify that its syntax is compatible with PowerShell.
+7. Do not assume that a command copied from Linux, Bash, Git Bash or macOS will work in PowerShell.
+8. For commands requiring a different shell, explicitly explain why and ask for approval before switching shells.
+9. Never expose passwords, tokens, connection strings or other secrets in terminal output, logs or responses. Read credentials from existing environment configuration.
+10. Do not change project shell configuration merely to work around an incompatible command.

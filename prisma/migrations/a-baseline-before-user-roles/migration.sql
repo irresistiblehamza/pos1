@@ -810,9 +810,9 @@ CREATE TABLE "stock_adjustment_lines" (
     "expiry_date" DATE,
     "system_quantity" DECIMAL(19,4) NOT NULL,
     "physical_quantity" DECIMAL(19,4) NOT NULL,
-    "difference_quantity" DECIMAL(19,4) DEFAULT (physical_quantity - system_quantity),
+    "difference_quantity" DECIMAL(19,4) GENERATED ALWAYS AS (physical_quantity - system_quantity) STORED,
     "valuation_rate" DECIMAL(19,4),
-    "difference_amount" DECIMAL(19,4) DEFAULT ((physical_quantity - system_quantity) * COALESCE(valuation_rate, (0)::numeric)),
+    "difference_amount" DECIMAL(19,4) GENERATED ALWAYS AS ((physical_quantity - system_quantity) * COALESCE(valuation_rate, (0)::numeric)) STORED,
     "created_at" TIMESTAMPTZ(6) DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "stock_adjustment_lines_pkey" PRIMARY KEY ("id")
@@ -841,7 +841,7 @@ CREATE TABLE "stock_counting_lines" (
     "expiry_date" DATE,
     "system_quantity" DECIMAL(19,4) NOT NULL,
     "counted_quantity" DECIMAL(19,4) NOT NULL,
-    "difference_quantity" DECIMAL(19,4) DEFAULT (physical_quantity - system_quantity),
+    "difference_quantity" DECIMAL(19,4) GENERATED ALWAYS AS (counted_quantity - system_quantity) STORED,
     "valuation_rate" DECIMAL(19,4),
     "created_at" TIMESTAMPTZ(6) DEFAULT CURRENT_TIMESTAMP,
 

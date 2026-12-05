@@ -56,6 +56,22 @@ const stockMovementsQueryJsonSchema = zodToJsonSchema(stockMovementsQuerySchema)
 const stockAdjustmentJsonSchema = zodToJsonSchema(stockAdjustmentSchema);
 const stockTransferJsonSchema = zodToJsonSchema(stockTransferSchema);
 
+// Shared validation helper for item type restrictions
+function validateStockItem(item: { item_type: string | null; is_active: boolean | null } | null): { valid: boolean; message?: string } {
+  if (!item) {
+    return { valid: false, message: 'Item not found' };
+  }
+  // Treat NULL/undefined item_type as STOCK for backwards compatibility
+  const itemType = item.item_type ?? 'STOCK';
+  if (itemType !== 'STOCK') {
+    return { valid: false, message: `Item type '${itemType}' is not allowed for stock operations. Only 'STOCK' items can be adjusted or transferred.` };
+  }
+  if (item.is_active !== true) {
+    return { valid: false, message: 'Inactive items cannot be used in stock operations' };
+  }
+  return { valid: true };
+}
+
 const stockBalanceResponseSchema = z.object({
   id: z.string().uuid(),
   company_id: z.string().uuid().nullable(),
@@ -369,6 +385,12 @@ export async function stockRoutes(app: FastifyInstance): Promise<void> {
         return reply.code(404).send({ error: 'Not Found', message: 'Warehouse not found' });
       }
 
+      // Validate item type and active status for stock operations
+      const itemValidation = validateStockItem(item);
+      if (!itemValidation.valid) {
+        return reply.code(400).send({ error: 'Bad Request', message: itemValidation.message });
+      }
+
       const adjustmentQty = new Prisma.Decimal(data.quantity);
       let newQuantity: Prisma.Decimal;
 
@@ -532,6 +554,12 @@ export async function stockRoutes(app: FastifyInstance): Promise<void> {
       }
       if (!toWarehouse) {
         return reply.code(404).send({ error: 'Not Found', message: 'Destination warehouse not found' });
+      }
+
+      // Validate item type and active status for stock operations
+      const itemValidation = validateStockItem(item);
+      if (!itemValidation.valid) {
+        return reply.code(400).send({ error: 'Bad Request', message: itemValidation.message });
       }
 
       if (data.from_warehouse_id === data.to_warehouse_id) {

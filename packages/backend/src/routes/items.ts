@@ -103,12 +103,100 @@ async function validateCompanyOwnership<T extends { company_id: string | null }>
   return record;
 }
 
+/**
+ * Validates opening stock business rules.
+ * - Only STOCK items can have nonzero opening stock
+ * - SERVICE and NON_STOCK must have opening_stock = 0
+ * - NULL item_type treated as STOCK for legacy compatibility
+ * - If opening_stock > 0, opening_warehouse_id is mandatory
+ */
+function validateOpeningStock(itemType: string | null | undefined, openingStock: Prisma.Decimal, openingWarehouseId: string | null | undefined): { valid: boolean; message?: string } {
+  // Treat NULL/undefined item_type as STOCK for backwards compatibility
+  const effectiveItemType = itemType ?? 'STOCK';
+
+  // Only STOCK items can have nonzero opening stock
+  if (effectiveItemType !== 'STOCK') {
+    if (!openingStock.isZero()) {
+      return { valid: false, message: `Item type '${effectiveItemType}' cannot have opening stock. Only 'STOCK' items can have nonzero opening stock.` };
+    }
+    return { valid: true }; // SERVICE/NON_STOCK with zero opening stock is allowed
+  }
+
+  // For STOCK items with positive opening stock, warehouse is mandatory
+  if (!openingStock.isZero()) {
+    if (!openingWarehouseId) {
+      return { valid: false, message: 'Opening warehouse is required when opening stock is greater than zero' };
+    }
+  }
+
+  return { valid: true };
+}
+
+/**
+ * Builds the complete item response with nested related objects and A-Z pricing.
+ * Applies company isolation checks on all related records.
+ * Requires item to have item_prices, item_groups, brands, units_items_unit_idTounits,
+ * units_items_alternate_unit_idTounits, tax_groups, warehouses included.
+ */
+function buildItemResponse(item: any, user: any, businessToday: Date, priceByCategory: Map<string, string>): any {
+  const prices: Record<string, Prisma.Decimal | null> = {};
+  for (const letter of PRICE_CATEGORIES) {
+    const catId = priceByCategory.get(letter);
+    const entries = item.item_prices.filter((p: any) => p.price_list_id === catId);
+    const applicable = entries
+      .filter(
+        (p: any) =>
+          isDateLteBusinessToday(p.effective_from, businessToday) &&
+          isDateGteBusinessToday(p.effective_to, businessToday)
+      )
+      .sort(compareEffectiveFromDesc)[0];
+    prices[`price_${letter.toLowerCase()}`] = applicable ? applicable.rate : null;
+  }
+
+  // Company isolation for related records
+  const itemGroup = item.item_groups && item.item_groups.company_id === user.companyId
+    ? { id: item.item_groups.id, name: item.item_groups.name }
+    : null;
+  const brand = item.brands && item.brands.company_id === user.companyId
+    ? { id: item.brands.id, name: item.brands.name }
+    : null;
+  const unit = item.units_items_unit_idTounits && item.units_items_unit_idTounits.company_id === user.companyId
+    ? { id: item.units_items_unit_idTounits.id, code: item.units_items_unit_idTounits.code, name: item.units_items_unit_idTounits.name, symbol: item.units_items_unit_idTounits.symbol }
+    : null;
+  const alternateUnit = item.units_items_alternate_unit_idTounits && item.units_items_alternate_unit_idTounits.company_id === user.companyId
+    ? { id: item.units_items_alternate_unit_idTounits.id, code: item.units_items_alternate_unit_idTounits.code, name: item.units_items_alternate_unit_idTounits.name, symbol: item.units_items_alternate_unit_idTounits.symbol }
+    : null;
+  const taxGroup = item.tax_groups && item.tax_groups.company_id === user.companyId
+    ? { id: item.tax_groups.id, name: item.tax_groups.name }
+    : null;
+  const openingWarehouse = item.warehouses && item.warehouses.company_id === user.companyId
+    ? { id: item.warehouses.id, code: item.warehouses.code, name: item.warehouses.name }
+    : null;
+
+  return {
+    ...item,
+    ...prices,
+    // Normalize NULL item_type to STOCK
+    item_type: item.item_type ?? 'STOCK',
+    // Include related objects with ID + display fields (company-isolated)
+    item_group: itemGroup,
+    brand: brand,
+    unit: unit,
+    alternate_unit: alternateUnit,
+    tax_group: taxGroup,
+    opening_warehouse: openingWarehouse,
+  };
+}
+
+// Schema to track whether active_status was explicitly provided (not just defaulted)
 const itemQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
   search: z.string().optional(),
   group_id: z.string().uuid().optional(),
   is_active: z.coerce.boolean().optional(),
+  // No default - we need to distinguish "not provided" from "explicitly provided"
+  active_status: z.enum(['active', 'inactive', 'all']).optional(),
   sort_by: z.enum(['name', 'code', 'created_at', 'updated_at']).default('name'),
   sort_order: z.enum(['asc', 'desc']).default('asc'),
 });
@@ -162,6 +250,35 @@ const itemQueryJsonSchema = zodToJsonSchema(itemQuerySchema);
 const itemCreateJsonSchema = zodToJsonSchema(itemCreateSchema);
 const itemUpdateJsonSchema = zodToJsonSchema(itemUpdateSchema);
 
+// Nested object schemas for related records
+const itemGroupResponseSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+}).nullable();
+
+const brandResponseSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+}).nullable();
+
+const unitResponseSchema = z.object({
+  id: z.string().uuid(),
+  code: z.string(),
+  name: z.string(),
+  symbol: z.string().nullable(),
+}).nullable();
+
+const taxGroupResponseSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+}).nullable();
+
+const warehouseResponseSchema = z.object({
+  id: z.string().uuid(),
+  code: z.string(),
+  name: z.string(),
+}).nullable();
+
 const itemResponseSchema = z.object({
   id: z.string().uuid(),
   company_id: z.string().uuid(),
@@ -186,6 +303,13 @@ const itemResponseSchema = z.object({
   opening_rate: z.instanceof(Prisma.Decimal),
   opening_warehouse_id: z.string().uuid().nullable(),
   is_active: z.boolean(),
+  // Related objects with ID + display fields
+  item_group: itemGroupResponseSchema,
+  brand: brandResponseSchema,
+  unit: unitResponseSchema,
+  alternate_unit: unitResponseSchema,
+  tax_group: taxGroupResponseSchema,
+  opening_warehouse: warehouseResponseSchema,
   ...Object.fromEntries(
     PRICE_CATEGORIES.map((letter) => [
       `price_${letter.toLowerCase()}`,
@@ -217,6 +341,7 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
         querystring: itemQueryJsonSchema,
         response: {
           200: zodToJsonSchema(itemsListResponseSchema),
+          400: zodToJsonSchema(z.object({ error: z.string(), message: z.string() })),
           401: zodToJsonSchema(z.object({ error: z.string(), message: z.string() })),
         },
       },
@@ -225,12 +350,61 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
     async (request: FastifyRequest, reply: FastifyReply) => {
       const user = request.user!;
       const query = request.query as z.infer<typeof itemQuerySchema>;
-      const { page, limit, search, group_id, is_active, sort_by, sort_order } = query;
+      const { page, limit, search, group_id, active_status, is_active, sort_by, sort_order } = query;
 
+      // Check for conflicting active_status and is_active parameters
+      const hasActiveStatus = Object.prototype.hasOwnProperty.call(query, 'active_status');
+      const hasIsActive = Object.prototype.hasOwnProperty.call(query, 'is_active');
+
+      if (hasActiveStatus && hasIsActive) {
+        // Both provided - check for conflict
+        const activeStatusValue = active_status;
+        const isActiveValue = is_active;
+
+        // active_status=all conflicts with any is_active value
+        if (activeStatusValue === 'all') {
+          return reply.code(400).send({
+            error: 'Bad Request',
+            message: 'Conflicting filters: active_status=all cannot be combined with is_active parameter',
+          });
+        }
+
+        // active_status=active conflicts with is_active=false
+        if (activeStatusValue === 'active' && isActiveValue === false) {
+          return reply.code(400).send({
+            error: 'Bad Request',
+            message: 'Conflicting filters: active_status=active conflicts with is_active=false',
+          });
+        }
+
+        // active_status=inactive conflicts with is_active=true
+        if (activeStatusValue === 'inactive' && isActiveValue === true) {
+          return reply.code(400).send({
+            error: 'Bad Request',
+            message: 'Conflicting filters: active_status=inactive conflicts with is_active=true',
+          });
+        }
+        // If they agree (active+true, inactive+false), allow through - active_status takes precedence
+      }
+
+      // Determine effective filter
+      // Priority: explicit active_status > explicit is_active > default (active)
+      let effectiveIsActive: boolean | undefined;
+      if (hasActiveStatus) {
+        if (active_status === 'active') effectiveIsActive = true;
+        else if (active_status === 'inactive') effectiveIsActive = false;
+        // 'all' means no filter
+      } else if (hasIsActive) {
+        effectiveIsActive = is_active;
+      } else {
+        // Neither provided - default to active only
+        effectiveIsActive = true;
+      }
+
+      // Build where clause
       const where: Prisma.ItemWhereInput = {
         company_id: user.companyId,
         ...(group_id && { group_id }),
-        ...(is_active !== undefined && { is_active }),
         ...(search && {
           OR: [
             { name: { contains: search, mode: 'insensitive' } },
@@ -240,6 +414,10 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
         }),
       };
 
+      if (effectiveIsActive !== undefined) {
+        where.is_active = effectiveIsActive;
+      }
+
       const [items, total] = await Promise.all([
         app.prisma.item.findMany({
           where,
@@ -248,6 +426,12 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
           take: limit,
           include: {
             item_prices: { include: { item_price_lists: true } },
+            item_groups: { select: { id: true, name: true, company_id: true } },
+            brands: { select: { id: true, name: true, company_id: true } },
+            units_items_unit_idTounits: { select: { id: true, code: true, name: true, symbol: true, company_id: true } },
+            units_items_alternate_unit_idTounits: { select: { id: true, code: true, name: true, symbol: true, company_id: true } },
+            tax_groups: { select: { id: true, name: true, company_id: true } },
+            warehouses: { select: { id: true, code: true, name: true, company_id: true } },
           },
         }),
         app.prisma.item.count({ where }),
@@ -259,25 +443,11 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
       const priceByCategory = Object.fromEntries(
         priceLists.map((pl) => [pl.category_code, pl.id])
       );
+      const priceByCategoryMap = new Map(Object.entries(priceByCategory));
       const businessToday = getBusinessTodayUtc();
 
       return {
-        data: items.map((item) => {
-          const prices: Record<string, Prisma.Decimal | null> = {};
-          for (const letter of PRICE_CATEGORIES) {
-            const catId = priceByCategory[letter];
-            const entries = item.item_prices.filter((p) => p.price_list_id === catId);
-            const applicable = entries
-              .filter(
-                (p) =>
-                  isDateLteBusinessToday(p.effective_from, businessToday) &&
-                  isDateGteBusinessToday(p.effective_to, businessToday)
-              )
-              .sort(compareEffectiveFromDesc)[0];
-            prices[`price_${letter.toLowerCase()}`] = applicable ? applicable.rate : null;
-          }
-          return { ...item, ...prices };
-        }),
+        data: items.map((item) => buildItemResponse(item, user, businessToday, priceByCategoryMap)),
         pagination: {
           page,
           limit,
@@ -310,7 +480,15 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
 
       const item = await app.prisma.item.findFirst({
         where: { id: params.id, company_id: user.companyId },
-        include: { item_prices: { include: { item_price_lists: true } } },
+        include: {
+          item_prices: { include: { item_price_lists: true } },
+          item_groups: { select: { id: true, name: true, company_id: true } },
+          brands: { select: { id: true, name: true, company_id: true } },
+          units_items_unit_idTounits: { select: { id: true, code: true, name: true, symbol: true, company_id: true } },
+          units_items_alternate_unit_idTounits: { select: { id: true, code: true, name: true, symbol: true, company_id: true } },
+          tax_groups: { select: { id: true, name: true, company_id: true } },
+          warehouses: { select: { id: true, code: true, name: true, company_id: true } },
+        },
       });
 
       if (!item) {
@@ -323,23 +501,10 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
       const priceByCategory = Object.fromEntries(
         priceLists.map((pl) => [pl.category_code, pl.id])
       );
+      const priceByCategoryMap = new Map(Object.entries(priceByCategory));
       const businessToday = getBusinessTodayUtc();
 
-      const prices: Record<string, Prisma.Decimal | null> = {};
-      for (const letter of PRICE_CATEGORIES) {
-        const catId = priceByCategory[letter];
-        const entries = item.item_prices.filter((p) => p.price_list_id === catId);
-        const applicable = entries
-          .filter(
-            (p) =>
-              isDateLteBusinessToday(p.effective_from, businessToday) &&
-              isDateGteBusinessToday(p.effective_to, businessToday)
-          )
-          .sort(compareEffectiveFromDesc)[0];
-        prices[`price_${letter.toLowerCase()}`] = applicable ? applicable.rate : null;
-      }
-
-      return reply.code(200).send({ ...item, ...prices });
+      return reply.code(200).send(buildItemResponse(item, user, businessToday, priceByCategoryMap));
     }
   );
 
@@ -405,6 +570,14 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
         if (!result) return;
       }
 
+      // Validate opening stock business rules
+      const openingStock = new Prisma.Decimal(data.opening_stock);
+      const openingRate = new Prisma.Decimal(data.opening_rate);
+      const openingValidation = validateOpeningStock(data.item_type, openingStock, data.opening_warehouse_id);
+      if (!openingValidation.valid) {
+        return reply.code(400).send({ error: 'Bad Request', message: openingValidation.message });
+      }
+
       // Convert string decimals to Prisma.Decimal
       const createData: Prisma.ItemCreateInput = {
         ...data,
@@ -461,6 +634,53 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
         const businessToday = getBusinessTodayUtc();
         const item = await app.prisma.$transaction(async (prisma) => {
           const created = await prisma.item.create({ data: createData });
+
+          // Initialize opening stock if > 0
+          if (!openingStock.isZero()) {
+            // Get default financial year for the company (must be open)
+            const financialYear = await prisma.financialYear.findFirst({
+              where: { company_id: data.company_id, is_default: true, is_closed: false },
+            });
+
+            if (!financialYear) {
+              throw new Error('No open default financial year configured for company');
+            }
+
+            // Create StockBalance
+            const stockBalance = await prisma.stockBalance.create({
+              data: {
+                company_id: data.company_id,
+                item_id: created.id,
+                warehouse_id: data.opening_warehouse_id!,
+                batch_number: null,
+                quantity: openingStock,
+                valuation_rate: openingRate,
+                valuation_amount: openingStock.mul(openingRate),
+                last_transaction_date: new Date(),
+              },
+            });
+
+            // Create StockLedger entry with transaction_type OPENING
+            await prisma.stockLedger.create({
+              data: {
+                company_id: data.company_id,
+                financial_year_id: financialYear.id,
+                item_id: created.id,
+                warehouse_id: data.opening_warehouse_id!,
+                batch_number: null,
+                transaction_type: 'OPENING',
+                direction: 'IN',
+                quantity: openingStock,
+                rate: openingRate,
+                amount: openingStock.mul(openingRate),
+                running_balance: openingStock,
+                valuation_rate: openingRate,
+                valuation_amount: openingStock.mul(openingRate),
+                narration: 'Opening stock',
+              },
+            });
+          }
+
           for (const w of priceWrites) {
             await prisma.itemPrice.upsert({
               where: { price_list_id_item_id_effective_from: { price_list_id: w.price_list_id, item_id: created.id, effective_from: businessToday } },
@@ -470,33 +690,28 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
           }
           return prisma.item.findUniqueOrThrow({
             where: { id: created.id },
-            include: { item_prices: { include: { item_price_lists: true } } },
+            include: {
+              item_prices: { include: { item_price_lists: true } },
+              item_groups: { select: { id: true, name: true, company_id: true } },
+              brands: { select: { id: true, name: true, company_id: true } },
+              units_items_unit_idTounits: { select: { id: true, code: true, name: true, symbol: true, company_id: true } },
+              units_items_alternate_unit_idTounits: { select: { id: true, code: true, name: true, symbol: true, company_id: true } },
+              tax_groups: { select: { id: true, name: true, company_id: true } },
+              warehouses: { select: { id: true, code: true, name: true, company_id: true } },
+            },
           });
         });
 
         const priceLists = await app.prisma.itemPriceList.findMany({
           where: { company_id: data.company_id },
         });
-        const priceByCategory = Object.fromEntries(
+        const priceByCategoryMap = new Map(
           priceLists.map((pl) => [pl.category_code, pl.id])
         );
 
-        const prices: Record<string, Prisma.Decimal | null> = {};
-        for (const letter of PRICE_CATEGORIES) {
-          const catId = priceByCategory[letter];
-          const entries = item.item_prices.filter((p) => p.price_list_id === catId);
-          // Deterministic applicable rate selection: latest effective_from <= today (or newest start_date)
-          const applicable = entries
-            .filter(
-              (p) =>
-                isDateLteBusinessToday(p.effective_from, businessToday) &&
-                isDateGteBusinessToday(p.effective_to, businessToday)
-            )
-            .sort(compareEffectiveFromDesc)[0];
-          prices[`price_${letter.toLowerCase()}`] = applicable ? applicable.rate : null;
-        }
+        const response = buildItemResponse(item, user, businessToday, priceByCategoryMap);
 
-        return reply.code(201).send({ ...item, ...prices });
+        return reply.code(201).send(response);
       } catch (err) {
         if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
           return reply.code(409).send({ error: 'Conflict', message: 'Item code already exists' });
@@ -601,6 +816,15 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
         }
       }
 
+      // Validate opening stock business rules using effective values (existing merged with request)
+      const effectiveItemType = data.item_type ?? existing.item_type;
+      const effectiveOpeningStock = data.opening_stock !== undefined ? new Prisma.Decimal(data.opening_stock) : (existing.opening_stock ?? new Prisma.Decimal(0));
+      const effectiveOpeningWarehouseId = data.opening_warehouse_id !== undefined ? data.opening_warehouse_id : existing.opening_warehouse_id;
+      const openingValidation = validateOpeningStock(effectiveItemType, effectiveOpeningStock, effectiveOpeningWarehouseId);
+      if (!openingValidation.valid) {
+        return reply.code(400).send({ error: 'Bad Request', message: openingValidation.message });
+      }
+
       // Convert string decimals to Prisma.Decimal
       const updateData: Prisma.ItemUpdateInput = { ...data };
       if (data.reorder_level) updateData.reorder_level = new Prisma.Decimal(data.reorder_level);
@@ -663,13 +887,13 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
         });
       }
 
+      const businessToday = getBusinessTodayUtc();
       try {
         const item = await app.prisma.$transaction(async (prisma) => {
           const updated = await prisma.item.update({
             where: { id },
             data: updateData,
           });
-          const businessToday = getBusinessTodayUtc();
           for (const w of priceWrites) {
             if (w.clear) {
               // Delete only current applicable rate:
@@ -708,33 +932,28 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
           }
           return prisma.item.findUniqueOrThrow({
             where: { id },
-            include: { item_prices: { include: { item_price_lists: true } } },
+            include: {
+              item_prices: { include: { item_price_lists: true } },
+              item_groups: { select: { id: true, name: true, company_id: true } },
+              brands: { select: { id: true, name: true, company_id: true } },
+              units_items_unit_idTounits: { select: { id: true, code: true, name: true, symbol: true, company_id: true } },
+              units_items_alternate_unit_idTounits: { select: { id: true, code: true, name: true, symbol: true, company_id: true } },
+              tax_groups: { select: { id: true, name: true, company_id: true } },
+              warehouses: { select: { id: true, code: true, name: true, company_id: true } },
+            },
           });
         });
 
         const priceLists = await app.prisma.itemPriceList.findMany({
           where: { company_id: user.companyId },
         });
-        const priceByCategory = Object.fromEntries(
+        const priceByCategoryMap = new Map(
           priceLists.map((pl) => [pl.category_code, pl.id])
         );
 
-        const businessToday = getBusinessTodayUtc();
-        const prices: Record<string, Prisma.Decimal | null> = {};
-        for (const letter of PRICE_CATEGORIES) {
-          const catId = priceByCategory[letter];
-          const entries = item.item_prices.filter((p) => p.price_list_id === catId);
-          const applicable = entries
-            .filter(
-              (p) =>
-                isDateLteBusinessToday(p.effective_from, businessToday) &&
-                isDateGteBusinessToday(p.effective_to, businessToday)
-            )
-            .sort(compareEffectiveFromDesc)[0];
-          prices[`price_${letter.toLowerCase()}`] = applicable ? applicable.rate : null;
-        }
+        const response = buildItemResponse(item, user, businessToday, priceByCategoryMap);
 
-        return reply.code(200).send({ ...item, ...prices });
+        return reply.code(200).send(response);
       } catch (err) {
         if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
           return reply.code(409).send({ error: 'Conflict', message: 'Item code already exists' });
