@@ -104,6 +104,197 @@ async function validateCompanyOwnership<T extends { company_id: string | null }>
 }
 
 /**
+ * Aggregates stock balances for a list of item IDs within a company.
+ * Returns a Map of item_id -> stock info with grand total, warehouse breakdown, and batch/expiry details.
+ * Avoids N+1 queries by fetching all balances in a single query.
+ */
+async function aggregateStockBalances(
+  prisma: any,
+  companyId: string,
+  itemIds: string[]
+): Promise<Map<string, {
+  unit: { id: string; code: string; name: string; symbol: string | null } | null;
+  grand_total: string;
+  warehouses: Array<{
+    warehouse: { id: string; code: string; name: string };
+    total_quantity: string;
+    batches: Array<{
+      batch_number: string | null;
+      expiry_date: string | null;
+      quantity: string;
+      valuation_rate: string | null;
+    }>;
+  }>;
+}>> {
+  if (itemIds.length === 0) return new Map();
+
+  // Fetch all stock balances for these items in this company
+  const balances = await prisma.stockBalance.findMany({
+    where: {
+      company_id: companyId,
+      item_id: { in: itemIds },
+    },
+    include: {
+      items: {
+        select: {
+          id: true,
+          units_items_unit_idTounits: {
+            select: { id: true, code: true, name: true, symbol: true, company_id: true },
+          },
+        },
+      },
+      warehouses: {
+        select: { id: true, code: true, name: true, company_id: true },
+      },
+    },
+  });
+
+  // Also fetch main units for all requested items (single query, no N+1)
+  // This ensures zero-balance items still get their main unit populated
+  const itemsWithUnits = await prisma.item.findMany({
+    where: {
+      id: { in: itemIds },
+      company_id: companyId,
+    },
+    select: {
+      id: true,
+      units_items_unit_idTounits: {
+        select: { id: true, code: true, name: true, symbol: true, company_id: true },
+      },
+    },
+  });
+
+  // Build a map of item_id -> main unit for quick lookup
+  const itemUnitMap = new Map<string, { id: string; code: string; name: string; symbol: string | null } | null>();
+  for (const item of itemsWithUnits) {
+    const u = item.units_items_unit_idTounits;
+    if (u && u.company_id === companyId) {
+      itemUnitMap.set(item.id, { id: u.id, code: u.code, name: u.name, symbol: u.symbol });
+    } else {
+      itemUnitMap.set(item.id, null);
+    }
+  }
+
+  // Group by item_id
+  const stockMap = new Map<string, {
+    unit: { id: string; code: string; name: string; symbol: string | null } | null;
+    grand_total: Prisma.Decimal;
+    warehouses: Map<string, {
+      warehouse: { id: string; code: string; name: string };
+      total_quantity: Prisma.Decimal;
+      batches: Array<{
+        batch_number: string | null;
+        expiry_date: string | null;
+        quantity: Prisma.Decimal;
+        valuation_rate: Prisma.Decimal | null;
+      }>;
+    }>;
+  }>();
+
+  // Initialize entries for all requested items (including those with zero balances)
+  // Pre-populate unit from itemUnitMap so zero-balance items get their main unit
+  for (const itemId of itemIds) {
+    stockMap.set(itemId, {
+      unit: itemUnitMap.get(itemId) ?? null,
+      grand_total: new Prisma.Decimal(0),
+      warehouses: new Map(),
+    });
+  }
+
+  for (const bal of balances) {
+    const itemId = bal.item_id;
+    if (!itemId) continue;
+
+    let entry = stockMap.get(itemId);
+    if (!entry) {
+      entry = {
+        unit: null,
+        grand_total: new Prisma.Decimal(0),
+        warehouses: new Map(),
+      };
+      stockMap.set(itemId, entry);
+    }
+
+    // Set unit from the first balance (all balances for same item share the same unit)
+    if (!entry.unit && bal.items?.units_items_unit_idTounits) {
+      const u = bal.items.units_items_unit_idTounits;
+      if (u.company_id === companyId) {
+        entry.unit = { id: u.id, code: u.code, name: u.name, symbol: u.symbol };
+      }
+    }
+
+    const qty = new Prisma.Decimal(bal.quantity);
+
+    // Validate warehouse first: must exist and belong to the authenticated company
+    const whId = bal.warehouse_id;
+    if (!whId) continue;
+
+    let whEntry = entry.warehouses.get(whId);
+    if (!whEntry && bal.warehouses) {
+      const w = bal.warehouses;
+      if (w.company_id === companyId) {
+        whEntry = {
+          warehouse: { id: w.id, code: w.code, name: w.name },
+          total_quantity: new Prisma.Decimal(0),
+          batches: [],
+        };
+        entry.warehouses.set(whId, whEntry);
+      }
+    }
+
+    // Only add to totals if warehouse is valid and belongs to company
+    if (whEntry) {
+      whEntry.total_quantity = whEntry.total_quantity.add(qty);
+      // Add to grand total only for valid warehouse rows
+      entry.grand_total = entry.grand_total.add(qty);
+      whEntry.batches.push({
+        batch_number: bal.batch_number,
+        expiry_date: bal.expiry_date ? toBusinessDateString(bal.expiry_date) : null,
+        quantity: qty,
+        valuation_rate: bal.valuation_rate ? new Prisma.Decimal(bal.valuation_rate) : null,
+      });
+    }
+    // If warehouse is NULL, missing, or belongs to another company: skip entirely
+    // Do not add to grand_total or warehouse totals
+  }
+
+  // Convert to response format with decimal strings
+  const result = new Map<string, {
+    unit: { id: string; code: string; name: string; symbol: string | null } | null;
+    grand_total: string;
+    warehouses: Array<{
+      warehouse: { id: string; code: string; name: string };
+      total_quantity: string;
+      batches: Array<{
+        batch_number: string | null;
+        expiry_date: string | null;
+        quantity: string;
+        valuation_rate: string | null;
+      }>;
+    }>;
+  }>();
+
+  for (const [itemId, entry] of stockMap.entries()) {
+    result.set(itemId, {
+      unit: entry.unit,
+      grand_total: entry.grand_total.toFixed(4),
+      warehouses: Array.from(entry.warehouses.values()).map((wh) => ({
+        warehouse: wh.warehouse,
+        total_quantity: wh.total_quantity.toFixed(4),
+        batches: wh.batches.map((b) => ({
+          batch_number: b.batch_number,
+          expiry_date: b.expiry_date,
+          quantity: b.quantity.toFixed(4),
+          valuation_rate: b.valuation_rate ? b.valuation_rate.toFixed(4) : null,
+        })),
+      })),
+    });
+  }
+
+  return result;
+}
+
+/**
  * Validates opening stock business rules.
  * - Only STOCK items can have nonzero opening stock
  * - SERVICE and NON_STOCK must have opening_stock = 0
@@ -203,6 +394,10 @@ const itemQuerySchema = z.object({
 
 const PRICE_CATEGORIES = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
+const convertDecimalSchema = z.string().regex(/^\d+(\.\d{1,6})?$/).refine((val) => new Prisma.Decimal(val).gt(0), {
+  message: 'conversion_factor must be greater than zero',
+});
+
 const priceCategoryFields = Object.fromEntries(
   PRICE_CATEGORIES.map((letter) => [
     `price_${letter.toLowerCase()}`,
@@ -212,9 +407,11 @@ const priceCategoryFields = Object.fromEntries(
 
 const itemCreateSchema = z.object({
   company_id: z.string().uuid(),
+  unit_id: z.string().uuid(),
+  alternate_unit_id: z.string().uuid().nullable().optional(),
+  conversion_factor: z.string().regex(/^\d+(\.\d{1,6})?$/).nullable().optional(),
+  conversion_direction: z.enum(['MAIN_TO_ALTERNATE', 'ALTERNATE_TO_MAIN']).nullable().optional(),
   group_id: z.string().uuid().optional(),
-  unit_id: z.string().uuid().optional(),
-  alternate_unit_id: z.string().uuid().optional(),
   tax_group_id: z.string().uuid().optional(),
   brand_id: z.string().uuid().optional(),
   code: z.string().max(100).optional(),
@@ -236,13 +433,92 @@ const itemCreateSchema = z.object({
   ...priceCategoryFields,
 });
 
-const itemUpdateSchema = itemCreateSchema.partial().omit({ company_id: true }).extend({
-  group_id: z.string().uuid().nullable().optional(),
+// Validation logic to enforce conversion configuration rules
+function validateConversionConfig(
+  altUnitId: string | null,
+  conversionFactor: string | null,
+  conversionDirection: 'MAIN_TO_ALTERNATE' | 'ALTERNATE_TO_MAIN' | null,
+  unitId?: string | null
+): { valid: boolean; message?: string } {
+  // Case 1: No alternate unit configured - both fields must be null/omitted
+  if (!altUnitId) {
+    if (conversionFactor !== null || conversionDirection !== null) {
+      return {
+        valid: false,
+        message: 'Conversion fields must be null when alternate_unit_id is not set'
+      };
+    }
+    return { valid: true };
+  }
+
+  // Case 2: Alternate unit is configured - need full configuration with positive factor
+  // Must have main unit, alternate unit, positive factor, and valid direction
+  if (!unitId) {
+    return {
+      valid: false,
+      message: 'Main unit (unit_id) is required when alternate_unit_id is set'
+    };
+  }
+
+  // If factor or direction is provided (non-null), both must be provided and valid
+  const factorProvided = conversionFactor !== null;
+  const directionProvided = conversionDirection !== null;
+
+  if (factorProvided || directionProvided) {
+    if (!factorProvided) {
+      return {
+        valid: false,
+        message: 'conversion_factor is required when conversion_direction is provided'
+      };
+    }
+    if (!directionProvided) {
+      return {
+        valid: false,
+        message: 'conversion_direction is required when conversion_factor is provided'
+      };
+    }
+    // Both provided - validate factor is positive
+    const factorValue = new Prisma.Decimal(conversionFactor!);
+    if (!factorValue.gt(0)) {
+      return {
+        valid: false,
+        message: 'conversion_factor must be greater than zero'
+      };
+    }
+    // Direction already validated by enum
+    return { valid: true };
+  }
+
+  // Both conversion fields are null - this is a legacy Item with alternate_unit but no conversion configured
+  // This is valid for legacy compatibility
+  return { valid: true };
+}
+
+const itemUpdateSchema = z.object({
   unit_id: z.string().uuid().nullable().optional(),
   alternate_unit_id: z.string().uuid().nullable().optional(),
+  conversion_factor: z.string().regex(/^\d+(\.\d{1,6})?$/).nullable().optional(),
+  conversion_direction: z.enum(['MAIN_TO_ALTERNATE', 'ALTERNATE_TO_MAIN']).nullable().optional(),
+  group_id: z.string().uuid().nullable().optional(),
   tax_group_id: z.string().uuid().nullable().optional(),
   brand_id: z.string().uuid().nullable().optional(),
   opening_warehouse_id: z.string().uuid().nullable().optional(),
+  code: z.string().max(100).nullable().optional(),
+  name: z.string().min(1).max(255).optional(),
+  alias: z.string().max(255).nullable().optional(),
+  description: z.string().nullable().optional(),
+  item_type: z.enum(['STOCK', 'NON_STOCK', 'SERVICE']).optional(),
+  is_batch_tracked: z.boolean().optional(),
+  is_serial_tracked: z.boolean().optional(),
+  has_expiry: z.boolean().optional(),
+  reorder_level: z.string().regex(/^\d+(\.\d{1,4})?$/).optional(),
+  reorder_quantity: z.string().regex(/^\d+(\.\d{1,4})?$/).optional(),
+  standard_rate: z.string().regex(/^\d+(\.\d{1,4})?$/).optional(),
+  standard_purchase_rate: z.string().regex(/^\d+(\.\d{1,4})?$/).optional(),
+  opening_stock: z.string().regex(/^\d+(\.\d{1,4})?$/).optional(),
+  opening_rate: z.string().regex(/^\d+(\.\d{1,4})?$/).optional(),
+  is_active: z.boolean().optional(),
+  ...priceCategoryFields,
 });
 
 // JSON Schema versions for Fastify v5
@@ -282,9 +558,11 @@ const warehouseResponseSchema = z.object({
 const itemResponseSchema = z.object({
   id: z.string().uuid(),
   company_id: z.string().uuid(),
-  group_id: z.string().uuid().nullable(),
-  unit_id: z.string().uuid().nullable(),
+  unit_id: z.string().uuid(),
   alternate_unit_id: z.string().uuid().nullable(),
+  conversion_factor: z.string().regex(/^\d+(\.\d{1,6})?$/).nullable(),
+  conversion_direction: z.enum(['MAIN_TO_ALTERNATE', 'ALTERNATE_TO_MAIN']).nullable(),
+  group_id: z.string().uuid().nullable(),
   tax_group_id: z.string().uuid().nullable(),
   brand_id: z.string().uuid().nullable(),
   code: z.string().nullable(),
@@ -310,6 +588,30 @@ const itemResponseSchema = z.object({
   alternate_unit: unitResponseSchema,
   tax_group: taxGroupResponseSchema,
   opening_warehouse: warehouseResponseSchema,
+  // Stock aggregation (read-only)
+  stock: z.object({
+    unit: z.object({
+      id: z.string().uuid(),
+      code: z.string(),
+      name: z.string(),
+      symbol: z.string().nullable(),
+    }).nullable(),
+    grand_total: z.string(),
+    warehouses: z.array(z.object({
+      warehouse: z.object({
+        id: z.string().uuid(),
+        code: z.string(),
+        name: z.string(),
+      }),
+      total_quantity: z.string(),
+      batches: z.array(z.object({
+        batch_number: z.string().nullable(),
+        expiry_date: z.string().nullable(),
+        quantity: z.string(),
+        valuation_rate: z.string().nullable(),
+      })),
+    })),
+  }).nullable(),
   ...Object.fromEntries(
     PRICE_CATEGORIES.map((letter) => [
       `price_${letter.toLowerCase()}`,
@@ -446,8 +748,35 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
       const priceByCategoryMap = new Map(Object.entries(priceByCategory));
       const businessToday = getBusinessTodayUtc();
 
+      // Aggregate stock balances for all items in this page (single query - no N+1)
+      const itemIds = items.map((item) => item.id);
+      const stockAggregation = await aggregateStockBalances(app.prisma, user.companyId, itemIds);
+
       return {
-        data: items.map((item) => buildItemResponse(item, user, businessToday, priceByCategoryMap)),
+        data: items.map((item) => {
+          const baseResponse = buildItemResponse(item, user, businessToday, priceByCategoryMap);
+          const effectiveItemType = item.item_type ?? 'STOCK';
+          // STOCK and NULL item_type get stock; NON_STOCK and SERVICE do not
+          if (effectiveItemType === 'STOCK') {
+            const stock = stockAggregation.get(item.id);
+            if (stock) {
+              return { ...baseResponse, stock };
+            }
+            // STOCK item with no balances - return zero grand total and empty warehouses
+            return {
+              ...baseResponse,
+              stock: {
+                unit: item.units_items_unit_idTounits && item.units_items_unit_idTounits.company_id === user.companyId
+                  ? { id: item.units_items_unit_idTounits.id, code: item.units_items_unit_idTounits.code, name: item.units_items_unit_idTounits.name, symbol: item.units_items_unit_idTounits.symbol }
+                  : null,
+                grand_total: '0.0000',
+                warehouses: [],
+              },
+            };
+          }
+          // NON_STOCK and SERVICE: no tracked stock
+          return { ...baseResponse, stock: null };
+        }),
         pagination: {
           page,
           limit,
@@ -504,7 +833,35 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
       const priceByCategoryMap = new Map(Object.entries(priceByCategory));
       const businessToday = getBusinessTodayUtc();
 
-      return reply.code(200).send(buildItemResponse(item, user, businessToday, priceByCategoryMap));
+      // Aggregate stock balance for this single item (shared helper)
+      const stockAggregation = await aggregateStockBalances(app.prisma, user.companyId, [item.id]);
+      const effectiveItemType = item.item_type ?? 'STOCK';
+      const baseResponse = buildItemResponse(item, user, businessToday, priceByCategoryMap);
+
+      let response: any;
+      if (effectiveItemType === 'STOCK') {
+        const stock = stockAggregation.get(item.id);
+        if (stock) {
+          response = { ...baseResponse, stock };
+        } else {
+          // STOCK item with no balances - return zero grand total and empty warehouses
+          response = {
+            ...baseResponse,
+            stock: {
+              unit: item.units_items_unit_idTounits && item.units_items_unit_idTounits.company_id === user.companyId
+                ? { id: item.units_items_unit_idTounits.id, code: item.units_items_unit_idTounits.code, name: item.units_items_unit_idTounits.name, symbol: item.units_items_unit_idTounits.symbol }
+                : null,
+              grand_total: '0.0000',
+              warehouses: [],
+            },
+          };
+        }
+      } else {
+        // NON_STOCK and SERVICE: no tracked stock
+        response = { ...baseResponse, stock: null };
+      }
+
+      return reply.code(200).send(response);
     }
   );
 
@@ -576,6 +933,23 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
       const openingValidation = validateOpeningStock(data.item_type, openingStock, data.opening_warehouse_id);
       if (!openingValidation.valid) {
         return reply.code(400).send({ error: 'Bad Request', message: openingValidation.message });
+      }
+
+      // Validate conversion configuration
+      // For POST: if alternate_unit_id is omitted or null, conversion fields must be omitted or null
+      // If alternate_unit_id is provided, both conversion fields must be provided and valid
+      const postAlternateUnitId = data.alternate_unit_id ?? null;
+      const postConversionFactor = data.conversion_factor ?? null;
+      const postConversionDirection = (data.conversion_direction ?? null) as ('MAIN_TO_ALTERNATE' | 'ALTERNATE_TO_MAIN' | null);
+
+      const conversionValidation = validateConversionConfig(
+        postAlternateUnitId,
+        postConversionFactor,
+        postConversionDirection,
+        data.unit_id
+      );
+      if (!conversionValidation.valid) {
+        return reply.code(400).send({ error: 'Bad Request', message: conversionValidation.message });
       }
 
       // Convert string decimals to Prisma.Decimal
@@ -711,6 +1085,28 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
 
         const response = buildItemResponse(item, user, businessToday, priceByCategoryMap);
 
+        // Attach stock aggregation for POST response (consistent with GET List/Detail)
+        const stockAggregation = await aggregateStockBalances(app.prisma, user.companyId, [item.id]);
+        const effectiveItemType = item.item_type ?? 'STOCK';
+        if (effectiveItemType === 'STOCK') {
+          const stock = stockAggregation.get(item.id);
+          if (stock) {
+            response.stock = stock;
+          } else {
+            // STOCK item with no balances - return zero grand total and empty warehouses
+            response.stock = {
+              unit: item.units_items_unit_idTounits && item.units_items_unit_idTounits.company_id === user.companyId
+                ? { id: item.units_items_unit_idTounits.id, code: item.units_items_unit_idTounits.code, name: item.units_items_unit_idTounits.name, symbol: item.units_items_unit_idTounits.symbol }
+                : null,
+              grand_total: '0.0000',
+              warehouses: [],
+            };
+          }
+        } else {
+          // NON_STOCK and SERVICE: no tracked stock
+          response.stock = null;
+        }
+
         return reply.code(201).send(response);
       } catch (err) {
         if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
@@ -825,6 +1221,103 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
         return reply.code(400).send({ error: 'Bad Request', message: openingValidation.message });
       }
 
+      // Validate merged conversion configuration
+      // Distinguish omitted fields from explicit null using hasOwnProperty
+      const hasAlternateUnitId = Object.prototype.hasOwnProperty.call(data, 'alternate_unit_id');
+      const hasConversionFactor = Object.prototype.hasOwnProperty.call(data, 'conversion_factor');
+      const hasConversionDirection = Object.prototype.hasOwnProperty.call(data, 'conversion_direction');
+      const hasUnitId = Object.prototype.hasOwnProperty.call(data, 'unit_id');
+
+      // Build effective values based on explicit presence
+      let effectiveAlternateUnitId = (hasAlternateUnitId ? data.alternate_unit_id : existing.alternate_unit_id) ?? null;
+      const effectiveUnitId = (hasUnitId ? data.unit_id : existing.unit_id) ?? null;
+
+      // Determine effective conversion factor and direction
+      // For factor-only or direction-only updates, merge with existing values
+      let effectiveConversionFactor: string | null;
+      let effectiveConversionDirection: 'MAIN_TO_ALTERNATE' | 'ALTERNATE_TO_MAIN' | null;
+
+      const existingConversionDirection = existing.conversion_direction as 'MAIN_TO_ALTERNATE' | 'ALTERNATE_TO_MAIN' | null;
+      const isExistingConfigured = existing.conversion_factor !== null && existing.conversion_direction !== null;
+
+      if (hasConversionFactor && hasConversionDirection) {
+        // Both explicitly provided - use new values (even if null)
+        // TypeScript narrowing: hasOwnProperty means value is string | null, not undefined
+        effectiveConversionFactor = data.conversion_factor as string | null;
+        effectiveConversionDirection = data.conversion_direction as 'MAIN_TO_ALTERNATE' | 'ALTERNATE_TO_MAIN' | null;
+      } else if (hasConversionFactor && !hasConversionDirection) {
+        // Factor-only update: use new factor, preserve existing direction
+        // TypeScript narrowing: hasOwnProperty means value is string | null
+        effectiveConversionFactor = data.conversion_factor as string | null;
+        effectiveConversionDirection = existingConversionDirection;
+      } else if (!hasConversionFactor && hasConversionDirection) {
+        // Direction-only update: use new direction, preserve existing factor
+        effectiveConversionFactor = existing.conversion_factor?.toString() ?? null;
+        effectiveConversionDirection = data.conversion_direction as 'MAIN_TO_ALTERNATE' | 'ALTERNATE_TO_MAIN' | null;
+      } else {
+        // Neither provided - preserve existing
+        effectiveConversionFactor = existing.conversion_factor?.toString() ?? null;
+        effectiveConversionDirection = existingConversionDirection;
+      }
+
+      // If alternate_unit_id is being explicitly changed to a different non-null value, require new conversion config
+      if (hasAlternateUnitId && effectiveAlternateUnitId !== existing.alternate_unit_id && effectiveAlternateUnitId !== null) {
+        // Alternate unit is changing - must provide complete conversion config (both fields non-null)
+        if (!hasConversionFactor || !hasConversionDirection) {
+          return reply.code(400).send({
+            error: 'Bad Request',
+            message: 'When changing alternate_unit_id, both conversion_factor and conversion_direction must be explicitly provided'
+          });
+        }
+        if (data.conversion_factor === null || data.conversion_direction === null) {
+          return reply.code(400).send({
+            error: 'Bad Request',
+            message: 'When changing alternate_unit_id, conversion_factor and conversion_direction must be non-null'
+          });
+        }
+      }
+
+      // If alternate_unit_id is being explicitly set to null, clear conversion fields automatically
+      // Before validation, calculate the effective configuration as:
+      // - alternateUnitId = null
+      // - conversionFactor = null
+      // - conversionDirection = null
+      // This prevents validation from rejecting the request with old conversion values against no alternate unit.
+      const explicitAlternateUnitIdNull = hasAlternateUnitId && data.alternate_unit_id === null;
+
+      if (explicitAlternateUnitIdNull) {
+        effectiveAlternateUnitId = null;
+        effectiveConversionFactor = null;
+        effectiveConversionDirection = null;
+      }
+
+      // Validate the merged effective configuration
+      const conversionValidation = validateConversionConfig(
+        effectiveAlternateUnitId,
+        effectiveConversionFactor,
+        effectiveConversionDirection,
+        effectiveUnitId
+      );
+      if (!conversionValidation.valid) {
+        return reply.code(400).send({ error: 'Bad Request', message: conversionValidation.message });
+      }
+      const explicitConversionFactorNull = hasConversionFactor && data.conversion_factor === null;
+      const explicitConversionDirectionNull = hasConversionDirection && data.conversion_direction === null;
+
+      // Protect configured conversion from accidental clearing:
+      // If existing item has configured conversion (both non-null), reject explicit NULL for BOTH fields
+      // while retaining the same Alternate Unit
+      if (isExistingConfigured && explicitConversionFactorNull && explicitConversionDirectionNull) {
+        // Check if alternate_unit_id is NOT being cleared (i.e., staying the same or also being explicitly set to same value)
+        const altUnitEffectivelyCleared = explicitAlternateUnitIdNull;
+        if (!altUnitEffectivelyCleared) {
+          return reply.code(400).send({
+            error: 'Bad Request',
+            message: 'Cannot clear both conversion_factor and conversion_direction while alternate_unit_id remains set. To remove conversion, set alternate_unit_id to null.'
+          });
+        }
+      }
+
       // Convert string decimals to Prisma.Decimal
       const updateData: Prisma.ItemUpdateInput = { ...data };
       if (data.reorder_level) updateData.reorder_level = new Prisma.Decimal(data.reorder_level);
@@ -833,6 +1326,19 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
       if (data.standard_purchase_rate) updateData.standard_purchase_rate = new Prisma.Decimal(data.standard_purchase_rate);
       if (data.opening_stock) updateData.opening_stock = new Prisma.Decimal(data.opening_stock);
       if (data.opening_rate) updateData.opening_rate = new Prisma.Decimal(data.opening_rate);
+
+      // Handle conversion fields
+      if (hasConversionFactor) {
+        updateData.conversion_factor = data.conversion_factor ? new Prisma.Decimal(data.conversion_factor) : null;
+      }
+      if (hasConversionDirection) {
+        updateData.conversion_direction = data.conversion_direction;
+      }
+      // If alternate_unit_id is explicitly set to null, ensure conversion fields are cleared
+      if (explicitAlternateUnitIdNull) {
+        updateData.conversion_factor = null;
+        updateData.conversion_direction = null;
+      }
 
       // Handle relations (support omitted, explicit null, and UUID)
       if (data.group_id !== undefined) {
@@ -952,6 +1458,28 @@ export async function itemsRoutes(app: FastifyInstance): Promise<void> {
         );
 
         const response = buildItemResponse(item, user, businessToday, priceByCategoryMap);
+
+        // Attach stock aggregation for PUT response (consistent with GET List/Detail)
+        const stockAggregation = await aggregateStockBalances(app.prisma, user.companyId, [item.id]);
+        const effectiveItemType = item.item_type ?? 'STOCK';
+        if (effectiveItemType === 'STOCK') {
+          const stock = stockAggregation.get(item.id);
+          if (stock) {
+            response.stock = stock;
+          } else {
+            // STOCK item with no balances - return zero grand total and empty warehouses
+            response.stock = {
+              unit: item.units_items_unit_idTounits && item.units_items_unit_idTounits.company_id === user.companyId
+                ? { id: item.units_items_unit_idTounits.id, code: item.units_items_unit_idTounits.code, name: item.units_items_unit_idTounits.name, symbol: item.units_items_unit_idTounits.symbol }
+                : null,
+              grand_total: '0.0000',
+              warehouses: [],
+            };
+          }
+        } else {
+          // NON_STOCK and SERVICE: no tracked stock
+          response.stock = null;
+        }
 
         return reply.code(200).send(response);
       } catch (err) {
